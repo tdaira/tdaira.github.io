@@ -82,7 +82,7 @@ Central (iOS / Android / Flutter / RN / Python)     Peripheral (Zephyr / Python)
 | Kotlin     | blerpc-protocol-kt    | Protobuf JavaLite                                 |
 | Dart       | blerpc-protocol-dart   | cryptography                                      |
 | Python     | blerpc-protocol        | cryptography                                      |
-| TypeScript | blerpc-protocol-rn     | @noble/ciphers + @noble/curves + @noble/hashes   |
+| TypeScript | blerpc-protocol-ts     | @noble/ciphers + @noble/curves + @noble/hashes   |
 | C          | blerpc-protocol/c      | None (PSA Crypto on Zephyr)                       |
 
 ---
@@ -799,7 +799,7 @@ client.disconnect();
 ```json
 {
   "dependencies": {
-    "@blerpc/protocol-rn": "github:tdaira/blerpc-protocol-rn",
+    "@blerpc/protocol-ts": "github:tdaira/blerpc-protocol-ts",
     "protobufjs": "^7.4.0",
     "react-native-ble-plx": "^3.2.1",
     "react-native-get-random-values": "^1.11.0",
@@ -1092,14 +1092,14 @@ Pure Dart library for Flutter. Published to [pub.dev](https://pub.dev/packages/b
 blerpc_protocol: ^0.7.0
 ```
 
-#### blerpc-protocol-rn (TypeScript)
+#### blerpc-protocol-ts (TypeScript)
 
-**[github.com/tdaira/blerpc-protocol-rn](https://github.com/tdaira/blerpc-protocol-rn)**
+**[github.com/tdaira/blerpc-protocol-ts](https://github.com/tdaira/blerpc-protocol-ts)**
 
-TypeScript library for React Native. Uses `@noble/ciphers`, `@noble/curves`, and `@noble/hashes` for encryption (pure JS, no native dependencies).
+TypeScript library for React Native and the browser (Web Bluetooth). Uses `@noble/ciphers`, `@noble/curves`, and `@noble/hashes` for encryption (pure JS, no native dependencies).
 
 ```json
-"@blerpc/protocol-rn": "github:tdaira/blerpc-protocol-rn"
+"@blerpc/protocol-ts": "github:tdaira/blerpc-protocol-ts"
 ```
 
 ### Architecture Overview
@@ -1153,7 +1153,7 @@ Each repository has GitHub Actions CI:
 | blerpc-protocol-swift  | swift build, swift test, SwiftLint                                           |
 | blerpc-protocol-kt     | Gradle test, ktlint                                                          |
 | blerpc-protocol-dart   | dart analyze, dart test, auto-publish to pub.dev                             |
-| blerpc-protocol-rn     | eslint, prettier check, jest test, npm publish                               |
+| blerpc-protocol-ts     | eslint, prettier check, jest test, npm publish                               |
 
 ### License
 
