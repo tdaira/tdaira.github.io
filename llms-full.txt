@@ -799,7 +799,7 @@ client.disconnect();
 ```json
 {
   "dependencies": {
-    "@blerpc/protocol-ts": "github:tdaira/blerpc-protocol-ts",
+    "@blerpc/protocol-ts": "^0.8.2",
     "protobufjs": "^7.4.0",
     "react-native-ble-plx": "^3.2.1",
     "react-native-get-random-values": "^1.11.0",
@@ -1099,7 +1099,7 @@ blerpc_protocol: ^0.7.0
 TypeScript library for React Native and the browser (Web Bluetooth). Uses `@noble/ciphers`, `@noble/curves`, and `@noble/hashes` for encryption (pure JS, no native dependencies).
 
 ```json
-"@blerpc/protocol-ts": "github:tdaira/blerpc-protocol-ts"
+"@blerpc/protocol-ts": "^0.8.2"
 ```
 
 ### Architecture Overview
