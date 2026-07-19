@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="ja" href="https://blerpc.net/ja/encryption.html">
   <link rel="alternate" hreflang="zh" href="https://blerpc.net/zh/encryption.html">
   <link rel="alternate" hreflang="x-default" href="https://blerpc.net/encryption.html">
-  <meta name="description" content="bleRPCの端到端暗号化。X25519鍵交換、Ed25519署名、AES-128-GCM セッション暗号化、TOFU信頼モデル">
+  <meta name="description" content="bleRPCのエンドツーエンド暗号化。X25519鍵交換、Ed25519署名、AES-128-GCM セッション暗号化、TOFU信頼モデル">
   <!-- Icons / favicon -->
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -19,7 +19,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="bleRPC">
   <meta property="og:title" content="暗号化 - bleRPC">
-  <meta property="og:description" content="bleRPCの端到端暗号化。X25519鍵交換、Ed25519署名、AES-128-GCM セッション暗号化、TOFU信頼モデル">
+  <meta property="og:description" content="bleRPCのエンドツーエンド暗号化。X25519鍵交換、Ed25519署名、AES-128-GCM セッション暗号化、TOFU信頼モデル">
   <meta property="og:url" content="https://blerpc.net/ja/encryption.html">
   <meta property="og:image" content="https://blerpc.net/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="暗号化 - bleRPC">
-  <meta name="twitter:description" content="bleRPCの端到端暗号化。X25519鍵交換、Ed25519署名、AES-128-GCM セッション暗号化、TOFU信頼モデル">
+  <meta name="twitter:description" content="bleRPCのエンドツーエンド暗号化。X25519鍵交換、Ed25519署名、AES-128-GCM セッション暗号化、TOFU信頼モデル">
   <meta name="twitter:image" content="https://blerpc.net/og-image.png">
   <meta name="twitter:image:alt" content="bleRPC — Type-safe RPC over Bluetooth Low Energy">
 </head>
@@ -114,7 +114,7 @@
           <div class="packet-field" style="flex:8"><div class="packet-field-name">ed25519_pubkey</div><div class="packet-field-size">32 bytes</div></div>
         </div>
       </div>
-      <p>署名は<code>central_x25519_pubkey || peripheral_x25519_pubkey</code>（64バイト）を対象とし、中間者攻撃を防ぐために両者のエフェメラル鍵をバインド</p>
+      <p>署名は<code>central_x25519_pubkey || peripheral_x25519_pubkey</code>（64バイト）を対象とし、両者のエフェメラル鍵をペリフェラルの長期アイデンティティにバインド。中間者攻撃への耐性は、Central側がこのアイデンティティ鍵をピン留めすることが前提となります（<a href="#trust-model">信頼モデル</a>参照）</p>
     </div>
 
     <h3>ステップ3: Central &rarr; Peripheral (45バイト)</h3>
@@ -198,9 +198,9 @@ session_key   = HKDF-SHA256(
       <p>各方向は独立した単調増加カウンターを維持します：</p>
       <ul>
         <li><strong>TXカウンター</strong>: 0から開始。各メッセージは現在の値で暗号化され、その後インクリメントされます &mdash; したがって最初のメッセージはカウンター0を使用します</li>
-        <li><strong>RXカウンター</strong>: 最後に受信したカウンターを追跡。最後に受信したカウンター以下のカウンターを持つメッセージは拒否されます</li>
+        <li><strong>RXカウンター</strong>: 最後に受信したカウンターを追跡。最後に受信したカウンター以下のカウンターを持つメッセージは拒否されます。セッション最初のメッセージは、以前のカウンターとの比較は行われません</li>
       </ul>
-      <p>これにより、攻撃者が過去にキャプチャした暗号化パケットを再送信するリプレイ攻撃を防止</p>
+      <p>これにより、攻撃者が過去にキャプチャした暗号化パケットを再送信するリプレイ攻撃を防止。TXカウンターが<code>0xFFFFFFFF</code>に達した場合、セッションを再鍵交換する必要があります。さらに暗号化しようとするとエラーになります</p>
     </div>
 
     <h2>信頼モデル</h2>
@@ -215,7 +215,7 @@ session_key   = HKDF-SHA256(
       <thead><tr><th>プラットフォーム</th><th>暗号ライブラリ</th><th>鍵交換</th><th>セッション暗号化</th></tr></thead>
       <tbody>
         <tr><td>Python</td><td><code>cryptography</code></td><td><code>CentralKeyExchange</code> / <code>PeripheralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
-        <tr><td>Kotlin (Android)</td><td>Java Crypto</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
+        <tr><td>Kotlin (Android)</td><td>Java Crypto + BouncyCastle</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>Swift (iOS)</td><td>CryptoKit</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>Dart (Flutter)</td><td><code>cryptography</code></td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>C (Zephyr)</td><td>PSA Crypto (mbedTLS)</td><td><code>blerpc_central_kx_*</code> / <code>blerpc_peripheral_kx_*</code></td><td><code>blerpc_crypto_session</code></td></tr>

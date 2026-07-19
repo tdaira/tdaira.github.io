@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="ja" href="https://blerpc.net/ja/benchmarks.html">
   <link rel="alternate" hreflang="zh" href="https://blerpc.net/zh/benchmarks.html">
   <link rel="alternate" hreflang="x-default" href="https://blerpc.net/benchmarks.html">
-  <meta name="description" content="bleRPC benchmark results on nRF54L15 with AES-128-GCM encryption. Throughput: Python 30.3 KB/s, iOS 32.1 KB/s, Android 59.0 KB/s.">
+  <meta name="description" content="bleRPC benchmark results on nRF54L15 with AES-128-GCM encryption. Throughput: Python 30.3 KB/s, iOS 32.1 KB/s, Android 59.0 KB/s, Web 29.7 KB/s.">
   <!-- Icons / favicon -->
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -19,7 +19,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="bleRPC">
   <meta property="og:title" content="Benchmarks - bleRPC">
-  <meta property="og:description" content="bleRPC benchmark results on nRF54L15 with AES-128-GCM encryption. Throughput: Python 30.3 KB/s, iOS 32.1 KB/s, Android 59.0 KB/s.">
+  <meta property="og:description" content="bleRPC benchmark results on nRF54L15 with AES-128-GCM encryption. Throughput: Python 30.3 KB/s, iOS 32.1 KB/s, Android 59.0 KB/s, Web 29.7 KB/s.">
   <meta property="og:url" content="https://blerpc.net/benchmarks.html">
   <meta property="og:image" content="https://blerpc.net/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Benchmarks - bleRPC">
-  <meta name="twitter:description" content="bleRPC benchmark results on nRF54L15 with AES-128-GCM encryption. Throughput: Python 30.3 KB/s, iOS 32.1 KB/s, Android 59.0 KB/s.">
+  <meta name="twitter:description" content="bleRPC benchmark results on nRF54L15 with AES-128-GCM encryption. Throughput: Python 30.3 KB/s, iOS 32.1 KB/s, Android 59.0 KB/s, Web 29.7 KB/s.">
   <meta name="twitter:image" content="https://blerpc.net/og-image.png">
   <meta name="twitter:image:alt" content="bleRPC — Type-safe RPC over Bluetooth Low Energy">
 </head>
@@ -173,12 +173,12 @@
     <h2>Performance Notes</h2>
     <div class="card">
       <h3>Connection Interval Impact</h3>
-      <p>The connection interval (CI) is the primary factor in round-trip latency. Each request&ndash;response cycle requires at least 2 connection events:</p>
+      <p>The connection interval (CI) is the primary factor in round-trip latency. Each request&ndash;response cycle requires multiple connection events (request, peripheral processing, notification, and central read):</p>
       <ul>
-        <li><strong>macOS (bleak)</strong>: CI = 15ms &rarr; ~30ms round-trip</li>
-        <li><strong>iOS (iPhone 16)</strong>: CI = 30ms &rarr; ~60ms round-trip</li>
+        <li><strong>macOS (bleak)</strong>: CI = 15ms &rarr; ~60ms round-trip (4 connection events)</li>
+        <li><strong>iOS (iPhone 16)</strong>: CI = 30ms &rarr; ~60ms round-trip (2 connection events)</li>
         <li><strong>Android (Pixel 5)</strong>: CI = 30ms &rarr; ~60ms round-trip, but highest throughput due to more packets per connection event</li>
-        <li><strong>Web (Chrome, macOS)</strong>: same host as Python &rarr; matches the macOS central (Web Bluetooth transport, same protocol layer)</li>
+        <li><strong>Web (Chrome, macOS)</strong>: CI = 15ms &rarr; ~60ms round-trip (same transport and protocol layer as Python)</li>
       </ul>
       <p>The peripheral advertises preferred CI of 15&ndash;30ms (<code>PREF_MIN_INT=12, PREF_MAX_INT=24</code>). The actual CI is determined by the Central&rsquo;s OS.</p>
     </div>

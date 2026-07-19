@@ -101,7 +101,7 @@ go build -o generate-handlers .</code></pre>
       <h4>依存関係</h4>
       <p>Swift Package Managerを使ってXcodeプロジェクトに追加します：</p>
       <pre><code class="language-swift">// Package.swift or Xcode > File > Add Package Dependencies
-https://github.com/tdaira/blerpc-protocol-swift  (from: 0.7.0)
+https://github.com/tdaira/blerpc-protocol-swift  (from: 0.8.0)
 https://github.com/apple/swift-protobuf.git      (from: 1.28.0)</code></pre>
       <h4>Protobuf型の生成</h4>
       <pre><code class="language-bash">brew install swift-protobuf
@@ -138,7 +138,7 @@ client.disconnect()</code></pre>
 }
 
 dependencies {
-    implementation("com.blerpc:blerpc-protocol-kt:0.7.0")
+    implementation("com.blerpc:blerpc-protocol-kt:0.8.0")
 }</code></pre>
       <h4>使い方</h4>
       <pre><code class="language-kotlin">val client = BlerpcClient(context)
@@ -153,9 +153,10 @@ println(response.message)  // "hello"
 client.disconnect()</code></pre>
     </div>
 
-    <h3>Python (macOS / Linux)</h3>
+    <h3>Python (macOS)</h3>
     <div class="card">
       <h4>依存関係</h4>
+      <p>Python 3.11以上が必要です。</p>
       <pre><code class="language-bash">pip install bleak protobuf
 pip install git+https://github.com/tdaira/blerpc-protocol.git</code></pre>
       <h4>Protobuf型の生成</h4>
@@ -184,7 +185,7 @@ await client.disconnect()</code></pre>
       <h4>依存関係</h4>
       <p><code>pubspec.yaml</code>に追加します：</p>
       <pre><code class="language-yaml">dependencies:
-  blerpc_protocol: ^0.7.0
+  blerpc_protocol: ^0.8.0
   flutter_blue_plus: ^1.35.0
   protobuf: ^6.0.0</code></pre>
       <h4>Protobuf型の生成</h4>
@@ -274,8 +275,21 @@ ret = blerpc_flash_read(0, 8192, &amp;flash, data_buf, sizeof(data_buf), &amp;da
 blerpc_CounterStreamResponse results[20];
 size_t count;
 ret = blerpc_counter_stream(20, results, 20, &amp;count);</code></pre>
+      <h4>鍵（nRF54L15）</h4>
+      <p>nRF54L15のCentralビルドでは、ペリフェラルのEd25519公開鍵をgit管理外の<code>keys.conf</code>でピン留めする必要があります。設定しない場合、<code>BUILD_ASSERT</code>エラーでビルドが失敗します。</p>
+      <pre><code class="language-bash"># ペリフェラルの秘密鍵から公開鍵を導出
+python3 -c "
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives import serialization
+priv = Ed25519PrivateKey.from_private_bytes(bytes.fromhex('&lt;peripheral-private-key-hex&gt;'))
+print(priv.public_key().public_bytes(encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw).hex())
+"
+
+# 例からkeys.confを作成し、導出した公開鍵を貼り付け
+cp central_fw/keys.conf.example central_fw/keys.conf
+# central_fw/keys.conf を編集して CONFIG_BLERPC_PEER_ED25519_PUBLIC_KEY を設定</code></pre>
       <h4>ビルド</h4>
-      <pre><code class="language-bash">west build -b nrf54l15dk/nrf54l15/cpuapp central_fw</code></pre>
+      <pre><code class="language-bash">west build -b nrf54l15dk/nrf54l15/cpuapp central_fw -- -DEXTRA_CONF_FILE=keys.conf</code></pre>
     </div>
 
     <h3>Zephyr Peripheral (C)</h3>
@@ -299,11 +313,19 @@ int handle_echo(const uint8_t *req_data, size_t req_len,
         return -1;
     return 0;
 }</code></pre>
-      <h4>ビルド</h4>
-      <pre><code class="language-bash"># nRF54L15
-west build -b nrf54l15dk/nrf54l15/cpuapp peripheral_fw
+      <h4>鍵（nRF54L15）</h4>
+      <p>nRF54L15のPeripheralビルドでは、Ed25519 identity keyをgit管理外の<code>keys.conf</code>で設定する必要があります。設定しない場合、<code>BUILD_ASSERT</code>エラーでビルドが失敗します。</p>
+      <pre><code class="language-bash"># ランダムなEd25519秘密鍵を生成（32バイトをhexで）
+python3 -c "import os; print(os.urandom(32).hex())"
 
-# EFR32xG22E
+# 例からkeys.confを作成し、生成した鍵を貼り付け
+cp peripheral_fw/keys.conf.example peripheral_fw/keys.conf
+# peripheral_fw/keys.conf を編集して CONFIG_BLERPC_ED25519_PRIVATE_KEY を設定</code></pre>
+      <h4>ビルド</h4>
+      <pre><code class="language-bash"># nRF54L15（keys.conf必須）
+west build -b nrf54l15dk/nrf54l15/cpuapp peripheral_fw -- -DEXTRA_CONF_FILE=keys.conf
+
+# EFR32xG22E（暗号無効のためkeys.conf不要）
 west build -b xg22_ek2710a peripheral_fw -- -DBOARD_ROOT=/path/to/blerpc</code></pre>
     </div>
 

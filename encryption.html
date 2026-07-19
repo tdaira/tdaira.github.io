@@ -114,7 +114,7 @@
           <div class="packet-field" style="flex:8"><div class="packet-field-name">ed25519_pubkey</div><div class="packet-field-size">32 bytes</div></div>
         </div>
       </div>
-      <p>The signature covers <code>central_x25519_pubkey || peripheral_x25519_pubkey</code> (64 bytes), binding both parties' ephemeral keys to prevent man-in-the-middle attacks.</p>
+      <p>The signature covers <code>central_x25519_pubkey || peripheral_x25519_pubkey</code> (64 bytes), binding both parties' ephemeral keys to the peripheral's long-term identity. MitM resistance depends on the central pinning that identity key (see <a href="#trust-model">Trust Model</a>).</p>
     </div>
 
     <h3>Step 3: Central &rarr; Peripheral (45 bytes)</h3>
@@ -198,9 +198,9 @@ session_key   = HKDF-SHA256(
       <p>Each direction maintains an independent monotonic counter:</p>
       <ul>
         <li><strong>TX counter</strong>: Starts at 0. Each message is encrypted with the current value, which is then incremented &mdash; so the first message uses counter 0.</li>
-        <li><strong>RX counter</strong>: Tracks the last received counter. Any message with a counter &le; the last received counter is rejected.</li>
+        <li><strong>RX counter</strong>: Tracks the last received counter. Any message with a counter &le; the last received counter is rejected. The very first message on a new session is not checked against a previous counter.</li>
       </ul>
-      <p>This prevents replay attacks where an attacker re-sends previously captured encrypted packets.</p>
+      <p>This prevents replay attacks where an attacker re-sends previously captured encrypted packets. When the TX counter reaches <code>0xFFFFFFFF</code>, the session must be re-keyed; attempting to encrypt another message raises an error.</p>
     </div>
 
     <h2>Trust Model</h2>
@@ -215,7 +215,7 @@ session_key   = HKDF-SHA256(
       <thead><tr><th>Platform</th><th>Crypto Library</th><th>Key Exchange</th><th>Session Encryption</th></tr></thead>
       <tbody>
         <tr><td>Python</td><td><code>cryptography</code></td><td><code>CentralKeyExchange</code> / <code>PeripheralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
-        <tr><td>Kotlin (Android)</td><td>Java Crypto</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
+        <tr><td>Kotlin (Android)</td><td>Java Crypto + BouncyCastle</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>Swift (iOS)</td><td>CryptoKit</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>Dart (Flutter)</td><td><code>cryptography</code></td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>C (Zephyr)</td><td>PSA Crypto (mbedTLS)</td><td><code>blerpc_central_kx_*</code> / <code>blerpc_peripheral_kx_*</code></td><td><code>blerpc_crypto_session</code></td></tr>

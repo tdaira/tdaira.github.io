@@ -78,6 +78,7 @@
       <div class="ft-row"><svg class="ft-icon ft-folder" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ft-name">central_ios/</span><span class="ft-desc">iOSセントラルアプリ (Swift)、テストランナー付き</span><span class="ft-badge">Swift</span></div>
       <div class="ft-row"><svg class="ft-icon ft-folder" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ft-name">central_flutter/</span><span class="ft-desc">Flutterセントラルアプリ (Dart)、テストランナー付き</span><span class="ft-badge">Dart</span></div>
       <div class="ft-row"><svg class="ft-icon ft-folder" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ft-name">central_rn/</span><span class="ft-desc">React Nativeセントラルアプリ (TypeScript)、テストランナー付き</span><span class="ft-badge">TypeScript</span></div>
+      <div class="ft-row"><svg class="ft-icon ft-folder" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ft-name">central_web/</span><span class="ft-desc">ブラウザセントラルクライアント (TypeScript / Web Bluetooth)</span><span class="ft-badge">TypeScript</span></div>
       <div class="ft-row"><svg class="ft-icon ft-folder" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ft-name">proto/</span><span class="ft-desc">Protocol Buffers定義（<code>blerpc.proto</code>）</span></div>
       <div class="ft-row"><svg class="ft-icon ft-folder" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ft-name">tools/generate-handlers/</span><span class="ft-desc">コードジェネレーター (Go) &mdash; 全言語のハンドラーとクライアントを生成</span><span class="ft-badge">Go</span></div>
       <div class="ft-row"><svg class="ft-icon ft-folder" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="ft-name">boards/</span><span class="ft-desc">カスタムボード定義 (EFR32xG22E)</span></div>
@@ -100,27 +101,27 @@
         <p><span class="badge badge-blue">Swift</span></p>
         <p>iOSおよびmacOS向けSwift Package。Foundation と CryptoKit（Appleプラットフォームフレームワーク）を使用。iOS 16以上、macOS 13以上をサポート</p>
         <pre><code class="language-swift">// Swift Package Manager
-.package(url: "https://github.com/tdaira/blerpc-protocol-swift", from: "0.7.0")</code></pre>
+.package(url: "https://github.com/tdaira/blerpc-protocol-swift", from: "0.8.0")</code></pre>
       </div>
 
       <div class="card">
         <h3><a href="https://github.com/tdaira/blerpc-protocol-kt">blerpc-protocol-kt</a></h3>
         <p><span class="badge badge-blue">Kotlin</span></p>
         <p>Android向けKotlinライブラリ。GitHub Packages (Maven)で公開</p>
-        <pre><code class="language-kotlin">implementation("com.blerpc:blerpc-protocol-kt:0.7.0")</code></pre>
+        <pre><code class="language-kotlin">implementation("com.blerpc:blerpc-protocol-kt:0.8.0")</code></pre>
       </div>
 
       <div class="card">
         <h3><a href="https://github.com/tdaira/blerpc-protocol-dart">blerpc-protocol-dart</a></h3>
         <p><span class="badge badge-blue">Dart</span></p>
         <p>Flutter向けPure Dartライブラリ。<a href="https://pub.dev/packages/blerpc_protocol">pub.dev</a>で公開。暗号化には<code>cryptography</code>パッケージを使用</p>
-        <pre><code class="language-yaml">blerpc_protocol: ^0.7.0</code></pre>
+        <pre><code class="language-yaml">blerpc_protocol: ^0.8.0</code></pre>
       </div>
 
       <div class="card">
         <h3><a href="https://github.com/tdaira/blerpc-protocol-ts">blerpc-protocol-ts</a></h3>
         <p><span class="badge badge-blue">TypeScript</span></p>
-        <p>React Native向けTypeScriptライブラリ。暗号化には<code>@noble/ciphers</code>、<code>@noble/curves</code>、<code>@noble/hashes</code>を使用（純粋なJS、ネイティブ依存なし）</p>
+        <p>React Nativeおよびブラウザ（Web Bluetooth）向けTypeScriptライブラリ。暗号化には<code>@noble/ciphers</code>、<code>@noble/curves</code>、<code>@noble/hashes</code>を使用（純粋なJS、ネイティブ依存なし）</p>
         <pre><code class="language-json">"@blerpc/protocol-ts": "^0.8.2"</code></pre>
       </div>
     </div>
@@ -131,7 +132,7 @@
       <table>
         <thead><tr><th>リポジトリ</th><th>CIチェック</th></tr></thead>
         <tbody>
-          <tr><td>blerpc</td><td>Pythonテスト + ruff lint、C lint (clang-format)、Go lint + build、iOSビルド、Androidビルド、Flutterビルド、React Nativeビルド</td></tr>
+          <tr><td>blerpc</td><td>Pythonテスト + ruff lint、C lint (clang-format)、Go lint + build、iOSビルド、Androidビルド、Flutterビルド、React Nativeビルド、Web (Web Bluetooth)ビルド</td></tr>
           <tr><td>blerpc-protocol</td><td>Pythonテスト + lint、C lint + テスト</td></tr>
           <tr><td>blerpc-protocol-swift</td><td>swift build、swift test、SwiftLint</td></tr>
           <tr><td>blerpc-protocol-kt</td><td>Gradle test、ktlint</td></tr>

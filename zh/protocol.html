@@ -122,7 +122,7 @@
 
     <h2 id="encryption-layer">加密层</h2>
     <p>加密是<strong>可选</strong>的。当会话处于活动状态时（参见<a href="encryption.html">加密</a>），序列化后的命令在交给容器层<em>之前</em>会先使用 AES-128-GCM 进行加密。加密后的载荷为 <code>[counter:4][ciphertext:N][tag:16]</code> &mdash; 共 <strong>20 字节</strong>开销（4 字节计数器 + 16 字节 GCM 标签）&mdash; 随后像明文命令一样被分割到容器中。</p>
-    <p>计数器同时充当 AES-GCM nonce 和重放防护。有关握手、密钥派生、nonce 构造和重放规则，请参见<a href="encryption.html">加密</a>。</p>
+    <p>4 字节计数器与方向字节和填充组合成 12 字节 AES-GCM nonce，同时也用作重放防护。有关握手、密钥派生、nonce 构造和重放规则，请参见<a href="encryption.html">加密</a>。</p>
 
     <h2>容器层</h2>
     <p>容器层将大载荷分割为 MTU 大小的数据包，并在接收端重新组装。每个容器携带一个事务 ID 和序列号，用于跟踪和排序。</p>
@@ -147,7 +147,7 @@
     <table>
       <thead><tr><th>字段</th><th>位</th><th>描述</th></tr></thead>
       <tbody>
-        <tr><td><code>transaction_id</code></td><td>8</td><td>此请求/响应对的唯一 ID。每次事务重置。</td></tr>
+        <tr><td><code>transaction_id</code></td><td>8</td><td>此请求/响应对的唯一 ID。每次事务递增，达到 0xFF 后回绕。</td></tr>
         <tr><td><code>sequence_number</code></td><td>8</td><td>每发送一个容器递增。每次事务重置。</td></tr>
         <tr><td><code>type</code></td><td>2</td><td><code>0b00</code> = 首个</td></tr>
         <tr><td><code>control_cmd</code></td><td>4</td><td><code>0x0</code>（数据容器不使用）</td></tr>

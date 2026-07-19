@@ -101,7 +101,7 @@ go build -o generate-handlers .</code></pre>
       <h4>Dependencies</h4>
       <p>Add to your Xcode project via Swift Package Manager:</p>
       <pre><code class="language-swift">// Package.swift or Xcode > File > Add Package Dependencies
-https://github.com/tdaira/blerpc-protocol-swift  (from: 0.7.0)
+https://github.com/tdaira/blerpc-protocol-swift  (from: 0.8.0)
 https://github.com/apple/swift-protobuf.git      (from: 1.28.0)</code></pre>
       <h4>Generate Protobuf types</h4>
       <pre><code class="language-bash">brew install swift-protobuf
@@ -138,7 +138,7 @@ client.disconnect()</code></pre>
 }
 
 dependencies {
-    implementation("com.blerpc:blerpc-protocol-kt:0.7.0")
+    implementation("com.blerpc:blerpc-protocol-kt:0.8.0")
 }</code></pre>
       <h4>Usage</h4>
       <pre><code class="language-kotlin">val client = BlerpcClient(context)
@@ -153,9 +153,10 @@ println(response.message)  // "hello"
 client.disconnect()</code></pre>
     </div>
 
-    <h3>Python (macOS / Linux)</h3>
+    <h3>Python (macOS)</h3>
     <div class="card">
       <h4>Dependencies</h4>
+      <p>Requires Python 3.11 or later.</p>
       <pre><code class="language-bash">pip install bleak protobuf
 pip install git+https://github.com/tdaira/blerpc-protocol.git</code></pre>
       <h4>Generate Protobuf types</h4>
@@ -184,7 +185,7 @@ await client.disconnect()</code></pre>
       <h4>Dependencies</h4>
       <p>Add to your <code>pubspec.yaml</code>:</p>
       <pre><code class="language-yaml">dependencies:
-  blerpc_protocol: ^0.7.0
+  blerpc_protocol: ^0.8.0
   flutter_blue_plus: ^1.35.0
   protobuf: ^6.0.0</code></pre>
       <h4>Generate Protobuf types</h4>
@@ -274,8 +275,21 @@ ret = blerpc_flash_read(0, 8192, &amp;flash, data_buf, sizeof(data_buf), &amp;da
 blerpc_CounterStreamResponse results[20];
 size_t count;
 ret = blerpc_counter_stream(20, results, 20, &amp;count);</code></pre>
+      <h4>Keys (nRF54L15)</h4>
+      <p>nRF54L15 central builds require the peripheral's Ed25519 public key pinned via a git-ignored <code>keys.conf</code> file. Without it, the build fails with a <code>BUILD_ASSERT</code> error.</p>
+      <pre><code class="language-bash"># Derive the peripheral's public key from its private key
+python3 -c "
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives import serialization
+priv = Ed25519PrivateKey.from_private_bytes(bytes.fromhex('&lt;peripheral-private-key-hex&gt;'))
+print(priv.public_key().public_bytes(encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw).hex())
+"
+
+# Create keys.conf from the example and paste the derived public key
+cp central_fw/keys.conf.example central_fw/keys.conf
+# Edit central_fw/keys.conf and set CONFIG_BLERPC_PEER_ED25519_PUBLIC_KEY</code></pre>
       <h4>Build</h4>
-      <pre><code class="language-bash">west build -b nrf54l15dk/nrf54l15/cpuapp central_fw</code></pre>
+      <pre><code class="language-bash">west build -b nrf54l15dk/nrf54l15/cpuapp central_fw -- -DEXTRA_CONF_FILE=keys.conf</code></pre>
     </div>
 
     <h3>Zephyr Peripheral (C)</h3>
@@ -299,11 +313,19 @@ int handle_echo(const uint8_t *req_data, size_t req_len,
         return -1;
     return 0;
 }</code></pre>
-      <h4>Build</h4>
-      <pre><code class="language-bash"># nRF54L15
-west build -b nrf54l15dk/nrf54l15/cpuapp peripheral_fw
+      <h4>Keys (nRF54L15)</h4>
+      <p>nRF54L15 peripheral builds require an Ed25519 identity key via a git-ignored <code>keys.conf</code> file. Without it, the build fails with a <code>BUILD_ASSERT</code> error.</p>
+      <pre><code class="language-bash"># Generate a random Ed25519 private key (32 bytes as hex)
+python3 -c "import os; print(os.urandom(32).hex())"
 
-# EFR32xG22E
+# Create keys.conf from the example and paste the generated key
+cp peripheral_fw/keys.conf.example peripheral_fw/keys.conf
+# Edit peripheral_fw/keys.conf and set CONFIG_BLERPC_ED25519_PRIVATE_KEY</code></pre>
+      <h4>Build</h4>
+      <pre><code class="language-bash"># nRF54L15 (requires keys.conf)
+west build -b nrf54l15dk/nrf54l15/cpuapp peripheral_fw -- -DEXTRA_CONF_FILE=keys.conf
+
+# EFR32xG22E (encryption disabled; keys.conf not needed)
 west build -b xg22_ek2710a peripheral_fw -- -DBOARD_ROOT=/path/to/blerpc</code></pre>
     </div>
 
