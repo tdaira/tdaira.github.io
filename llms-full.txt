@@ -63,8 +63,9 @@ Central (iOS / Android / Flutter / RN / Python)     Peripheral (Zephyr / Python)
 | Android         | Kotlin                    | Android BLE            | Stable |
 | iOS / Android   | Dart (Flutter)            | flutter_blue_plus      | Stable |
 | iOS / Android   | TypeScript (React Native) | react-native-ble-plx   | Stable |
-| macOS / Linux   | Python                    | bleak                  | Stable |
+| macOS           | Python                    | bleak                  | Stable |
 | Zephyr (nRF54L15) | C                      | Zephyr BLE             | Stable |
+| Browser         | TypeScript (Web Bluetooth) | Web Bluetooth          | Stable |
 
 #### Peripheral (Server)
 
@@ -173,7 +174,7 @@ Streaming commands are registered separately -- either via streaming `rpc` metho
 
 ### Encryption Layer
 
-Encryption is **optional**. When a session is active, the serialized command is encrypted with AES-128-GCM *before* it is handed to the container layer. The encrypted payload is `[counter:4][ciphertext:N][tag:16]` -- a **20-byte** overhead (4-byte counter + 16-byte GCM tag) -- which is then split into containers exactly like a plaintext command. The counter doubles as the AES-GCM nonce and as a replay guard. See the [Encryption](#encryption) section for the handshake, key derivation, nonce construction, and replay rules.
+Encryption is **optional**. When a session is active, the serialized command is encrypted with AES-128-GCM *before* it is handed to the container layer. The encrypted payload is `[counter:4][ciphertext:N][tag:16]` -- a **20-byte** overhead (4-byte counter + 16-byte GCM tag) -- which is then split into containers exactly like a plaintext command. The 4-byte counter is combined with a direction byte and padding into the 12-byte AES-GCM nonce, and also serves as a replay guard. See the [Encryption](#encryption) section for the handshake, key derivation, nonce construction, and replay rules.
 
 ### Container Layer
 
@@ -194,7 +195,7 @@ The first container in a transaction includes the total payload length.
 
 | Field            | Bits | Description                                                                    |
 |------------------|------|--------------------------------------------------------------------------------|
-| transaction_id   | 8    | Unique ID for this request/response pair. Resets per transaction.              |
+| transaction_id   | 8    | Unique ID for this request/response pair. Increments with each transaction and wraps at 0xFF. |
 | sequence_number  | 8    | Increments with each container sent. Resets per transaction.                   |
 | type             | 2    | `0b00` = first                                                                 |
 | control_cmd      | 4    | `0x0` (unused for data containers)                                             |
@@ -461,7 +462,7 @@ The peripheral generates its own ephemeral X25519 keypair, computes the shared s
 +------+----------------------------+-------------------+------------------+
 ```
 
-The signature covers `central_x25519_pubkey || peripheral_x25519_pubkey` (64 bytes), binding both parties' ephemeral keys to prevent man-in-the-middle attacks.
+The signature covers `central_x25519_pubkey || peripheral_x25519_pubkey` (64 bytes), binding both parties' ephemeral keys to the peripheral's long-term identity. MitM resistance depends on the central pinning that identity key (see Trust Model).
 
 #### Step 3: Central -> Peripheral (45 bytes)
 
@@ -540,9 +541,9 @@ After the handshake, all command payloads are encrypted before container splitti
 Each direction maintains an independent monotonic counter:
 
 - **TX counter**: Starts at 0. Each message is encrypted with the current value, which is then incremented -- so the first message uses counter 0.
-- **RX counter**: Tracks the last received counter. Any message with a counter <= the last received counter is rejected.
+- **RX counter**: Tracks the last received counter. Any message with a counter <= the last received counter is rejected. The very first message on a new session is not checked against a previous counter.
 
-This prevents replay attacks where an attacker re-sends previously captured encrypted packets.
+This prevents replay attacks where an attacker re-sends previously captured encrypted packets. When the TX counter reaches `0xFFFFFFFF`, the session must be re-keyed; attempting to encrypt another message raises an error.
 
 ### Trust Model -- Trust On First Use (TOFU)
 
@@ -555,7 +556,7 @@ This is similar to SSH's `known_hosts` mechanism. It provides protection against
 | Platform       | Crypto Library          | Key Exchange                                              | Session Encryption       |
 |----------------|-------------------------|-----------------------------------------------------------|--------------------------|
 | Python         | `cryptography`          | `CentralKeyExchange` / `PeripheralKeyExchange`            | `BlerpcCryptoSession`    |
-| Kotlin (Android) | Java Crypto           | `CentralKeyExchange`                                      | `BlerpcCryptoSession`    |
+| Kotlin (Android) | Java Crypto + BouncyCastle | `CentralKeyExchange`                                      | `BlerpcCryptoSession`    |
 | Swift (iOS)    | CryptoKit               | `CentralKeyExchange`                                      | `BlerpcCryptoSession`    |
 | Dart (Flutter) | `cryptography`          | `CentralKeyExchange`                                      | `BlerpcCryptoSession`    |
 | C (Zephyr)     | PSA Crypto (mbedTLS)    | `blerpc_central_kx_*` / `blerpc_peripheral_kx_*`         | `blerpc_crypto_session`  |
@@ -610,7 +611,7 @@ message FlashReadResponse {
 }
 ```
 
-Commands are automatically discovered from matching `*Request` / `*Response` pairs. For example, `EchoRequest` + `EchoResponse` generates an `echo` command.
+Commands are automatically discovered from matching `*Request` / `*Response` pairs. For example, `EchoRequest` + `EchoResponse` generates an `echo` command. You can also declare commands explicitly with a `service` block, and register streaming commands.
 
 ### 2. Code Generation
 
@@ -652,7 +653,7 @@ This generates the following files:
 
 ```swift
 // Package.swift or Xcode > File > Add Package Dependencies
-https://github.com/tdaira/blerpc-protocol-swift  (from: 0.7.0)
+https://github.com/tdaira/blerpc-protocol-swift  (from: 0.8.0)
 https://github.com/apple/swift-protobuf.git      (from: 1.28.0)
 ```
 
@@ -698,7 +699,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.blerpc:blerpc-protocol-kt:0.7.0")
+    implementation("com.blerpc:blerpc-protocol-kt:0.8.0")
 }
 ```
 
@@ -717,9 +718,9 @@ println(response.message)  // "hello"
 client.disconnect()
 ```
 
-#### Python (macOS / Linux)
+#### Python (macOS)
 
-**Dependencies:**
+**Dependencies** -- Requires Python 3.11 or later:
 
 ```bash
 pip install bleak protobuf
@@ -759,7 +760,7 @@ await client.disconnect()
 
 ```yaml
 dependencies:
-  blerpc_protocol: ^0.7.0
+  blerpc_protocol: ^0.8.0
   flutter_blue_plus: ^1.35.0
   protobuf: ^6.0.0
 ```
@@ -869,10 +870,26 @@ size_t count;
 ret = blerpc_counter_stream(20, results, 20, &count);
 ```
 
+**Keys (nRF54L15)** -- nRF54L15 central builds require the peripheral's Ed25519 public key pinned via a git-ignored `keys.conf` file. Without it, the build fails with a `BUILD_ASSERT` error.
+
+```bash
+# Derive the peripheral's public key from its private key
+python3 -c "
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives import serialization
+priv = Ed25519PrivateKey.from_private_bytes(bytes.fromhex('<peripheral-private-key-hex>'))
+print(priv.public_key().public_bytes(encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw).hex())
+"
+
+# Create keys.conf from the example and paste the derived public key
+cp central_fw/keys.conf.example central_fw/keys.conf
+# Edit central_fw/keys.conf and set CONFIG_BLERPC_PEER_ED25519_PUBLIC_KEY
+```
+
 **Build:**
 
 ```bash
-west build -b nrf54l15dk/nrf54l15/cpuapp central_fw
+west build -b nrf54l15dk/nrf54l15/cpuapp central_fw -- -DEXTRA_CONF_FILE=keys.conf
 ```
 
 #### Zephyr Peripheral (C)
@@ -899,13 +916,24 @@ int handle_echo(const uint8_t *req_data, size_t req_len,
 }
 ```
 
+**Keys (nRF54L15)** -- nRF54L15 peripheral builds require an Ed25519 identity key via a git-ignored `keys.conf` file. Without it, the build fails with a `BUILD_ASSERT` error.
+
+```bash
+# Generate a random Ed25519 private key (32 bytes as hex)
+python3 -c "import os; print(os.urandom(32).hex())"
+
+# Create keys.conf from the example and paste the generated key
+cp peripheral_fw/keys.conf.example peripheral_fw/keys.conf
+# Edit peripheral_fw/keys.conf and set CONFIG_BLERPC_ED25519_PRIVATE_KEY
+```
+
 **Build:**
 
 ```bash
-# nRF54L15
-west build -b nrf54l15dk/nrf54l15/cpuapp peripheral_fw
+# nRF54L15 (requires keys.conf)
+west build -b nrf54l15dk/nrf54l15/cpuapp peripheral_fw -- -DEXTRA_CONF_FILE=keys.conf
 
-# EFR32xG22E
+# EFR32xG22E (encryption disabled; keys.conf not needed)
 west build -b xg22_ek2710a peripheral_fw -- -DBOARD_ROOT=/path/to/blerpc
 ```
 
@@ -954,6 +982,7 @@ All benchmarks were performed against a **nRF54L15 DK** peripheral running bleRP
 | Python (macOS)      | 30.3 KB/s             | 15ms                |
 | iOS (iPhone 16)     | 32.1 KB/s             | 30ms                |
 | Android (Pixel 5)   | 59.0 KB/s             | 30ms                |
+| Web (Chrome, macOS) | 29.7 KB/s             | 15ms                |
 
 ### Python Central (macOS, bleak)
 
@@ -1000,15 +1029,31 @@ Connection interval: 30ms (Android negotiation)
 
 Functional tests: echo_basic, echo_empty, flash_read_basic (64 bytes), flash_read_8kb (8192 bytes), data_write (64 bytes), counter_stream (5 items), counter_upload (5 items) -- all PASS.
 
+### Web Central (Chrome, macOS, Web Bluetooth)
+
+Connection interval: 15ms (macOS negotiation) -- [test code](https://github.com/tdaira/blerpc/blob/main/central_web/index.html)
+
+| Benchmark              | Result         | Details                        |
+|------------------------|----------------|--------------------------------|
+| flash_read_throughput  | 29.7 KB/s      | 10x 8192 bytes, 269.5 ms/call |
+| flash_read_overhead    | 60.0 ms/call   | 1 byte x 20 calls             |
+| echo_roundtrip         | 60.6 ms/call   | 50 calls                       |
+| data_write_throughput  | 3.3 KB/s       | 200 bytes x 20 calls, 60.0 ms/call |
+| counter_stream (P->C)  | 6.1 ms/item    | 20 items in 122 ms            |
+| counter_upload (C->P)  | 5.9 ms/item    | 20 items in 118 ms            |
+
+Measured with the [central_web](https://github.com/tdaira/blerpc/blob/main/central_web/) demo (Chrome, encrypted, MTU 247). Results match the Python (macOS) central closely -- the same transport-agnostic protocol layer (`@blerpc/protocol-ts`) runs unchanged in the browser.
+
 ### Performance Notes
 
 #### Connection Interval Impact
 
-The connection interval (CI) is the primary factor in round-trip latency. Each request-response cycle requires at least 2 connection events:
+The connection interval (CI) is the primary factor in round-trip latency. Each request-response cycle requires multiple connection events (request, peripheral processing, notification, and central read):
 
-- **macOS (bleak)**: CI = 15ms -> ~30ms round-trip
-- **iOS (iPhone 16)**: CI = 30ms -> ~60ms round-trip
+- **macOS (bleak)**: CI = 15ms -> ~60ms round-trip (4 connection events)
+- **iOS (iPhone 16)**: CI = 30ms -> ~60ms round-trip (2 connection events)
 - **Android (Pixel 5)**: CI = 30ms -> ~60ms round-trip, but highest throughput due to more packets per connection event
+- **Web (Chrome, macOS)**: CI = 15ms -> ~60ms round-trip (same transport and protocol layer as Python)
 
 The peripheral advertises preferred CI of 15-30ms (`PREF_MIN_INT=12, PREF_MAX_INT=24`). The actual CI is determined by the Central's OS.
 
@@ -1043,6 +1088,7 @@ bleRPC is organized into a main monorepo and several protocol library packages f
 | `central_ios/`             | iOS central app (Swift) with test runner                 |
 | `central_flutter/`         | Flutter central app (Dart) with test runner              |
 | `central_rn/`              | React Native central app (TypeScript) with test runner   |
+| `central_web/`             | Browser central client (TypeScript / Web Bluetooth)      |
 | `proto/`                   | Protocol Buffers definitions (`blerpc.proto`)            |
 | `tools/generate-handlers/` | Code generator (Go) -- generates handlers and clients for all languages |
 | `boards/`                  | Custom board definitions (EFR32xG22E)                    |
@@ -1069,7 +1115,7 @@ pip install git+https://github.com/tdaira/blerpc-protocol.git
 Swift Package for iOS and macOS. Uses Foundation and CryptoKit (Apple platform frameworks). Supports iOS 16+ and macOS 13+.
 
 ```swift
-.package(url: "https://github.com/tdaira/blerpc-protocol-swift", from: "0.7.0")
+.package(url: "https://github.com/tdaira/blerpc-protocol-swift", from: "0.8.0")
 ```
 
 #### blerpc-protocol-kt (Kotlin)
@@ -1079,7 +1125,7 @@ Swift Package for iOS and macOS. Uses Foundation and CryptoKit (Apple platform f
 Kotlin library for Android. Published to GitHub Packages (Maven).
 
 ```kotlin
-implementation("com.blerpc:blerpc-protocol-kt:0.7.0")
+implementation("com.blerpc:blerpc-protocol-kt:0.8.0")
 ```
 
 #### blerpc-protocol-dart (Dart)
@@ -1089,7 +1135,7 @@ implementation("com.blerpc:blerpc-protocol-kt:0.7.0")
 Pure Dart library for Flutter. Published to [pub.dev](https://pub.dev/packages/blerpc_protocol). Uses the `cryptography` package for encryption.
 
 ```yaml
-blerpc_protocol: ^0.7.0
+blerpc_protocol: ^0.8.0
 ```
 
 #### blerpc-protocol-ts (TypeScript)
@@ -1138,8 +1184,8 @@ TypeScript library for React Native and the browser (Web Bluetooth). Uses `@nobl
                     |           |            |     |     |
                     v           v            v     v     v
            blerpc-protocol  blerpc-     blerpc- blerpc- blerpc-
-           (Python + C)     protocol-kt proto-  proto-  proto-
-                                        swift   dart    rn
+           (Python + C)     protocol-kt protocol protocol protocol
+                                        -swift   -dart   -rn
 ```
 
 ### CI / CD
@@ -1148,7 +1194,7 @@ Each repository has GitHub Actions CI:
 
 | Repository             | CI Checks                                                                    |
 |------------------------|------------------------------------------------------------------------------|
-| blerpc                 | Python tests + ruff lint, C lint (clang-format), Go lint + build, iOS build, Android build, Flutter build, React Native build |
+| blerpc                 | Python tests + ruff lint, C lint (clang-format), Go lint + build, iOS build, Android build, Flutter build, React Native build, Web (Web Bluetooth) build |
 | blerpc-protocol        | Python tests + lint, C lint + tests                                          |
 | blerpc-protocol-swift  | swift build, swift test, SwiftLint                                           |
 | blerpc-protocol-kt     | Gradle test, ktlint                                                          |

@@ -47,7 +47,7 @@
         <thead><tr><th>组件</th><th>算法</th></tr></thead>
         <tbody>
           <tr><td>密钥协商</td><td>X25519 ECDH</td></tr>
-          <tr><td>认证</td><td>Ed25519 Signatures</td></tr>
+          <tr><td>认证</td><td>Ed25519 签名</td></tr>
           <tr><td>密钥派生</td><td>HKDF-SHA256</td></tr>
           <tr><td>会话加密</td><td>AES-128-GCM</td></tr>
           <tr><td>重放保护</td><td>单调递增计数器</td></tr>
@@ -114,7 +114,7 @@
           <div class="packet-field" style="flex:8"><div class="packet-field-name">ed25519_pubkey</div><div class="packet-field-size">32 bytes</div></div>
         </div>
       </div>
-      <p>签名覆盖 <code>central_x25519_pubkey || peripheral_x25519_pubkey</code>（64 字节），将双方的临时密钥绑定在一起以防止中间人攻击</p>
+      <p>签名覆盖 <code>central_x25519_pubkey || peripheral_x25519_pubkey</code>（64 字节），将双方的临时密钥绑定到 peripheral 的长期身份。中间人攻击的抵抗力取决于 central 固定该身份密钥（参见<a href="#trust-model">信任模型</a>）</p>
     </div>
 
     <h3>步骤 3：Central &rarr; Peripheral（45 字节）</h3>
@@ -198,9 +198,9 @@ session_key   = HKDF-SHA256(
       <p>每个方向维护一个独立的单调递增计数器：</p>
       <ul>
         <li><strong>TX 计数器</strong>：从 0 开始。每条消息使用当前值加密，随后该值递增 &mdash; 因此第一条消息使用计数器 0</li>
-        <li><strong>RX 计数器</strong>：跟踪上次接收的计数器。任何计数器 &le; 上次接收计数器的消息将被拒绝</li>
+        <li><strong>RX 计数器</strong>：跟踪上次接收的计数器。任何计数器 &le; 上次接收计数器的消息将被拒绝。新会话的第一条消息不会与之前的计数器进行比较</li>
       </ul>
-      <p>这可以防止重放攻击，即攻击者重新发送之前捕获的加密数据包</p>
+      <p>这可以防止重放攻击，即攻击者重新发送之前捕获的加密数据包。当 TX 计数器达到 <code>0xFFFFFFFF</code> 时，必须重新进行密钥交换；再尝试加密将抛出错误</p>
     </div>
 
     <h2>信任模型</h2>
@@ -215,7 +215,7 @@ session_key   = HKDF-SHA256(
       <thead><tr><th>平台</th><th>加密库</th><th>密钥交换</th><th>会话加密</th></tr></thead>
       <tbody>
         <tr><td>Python</td><td><code>cryptography</code></td><td><code>CentralKeyExchange</code> / <code>PeripheralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
-        <tr><td>Kotlin (Android)</td><td>Java Crypto</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
+        <tr><td>Kotlin (Android)</td><td>Java Crypto + BouncyCastle</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>Swift (iOS)</td><td>CryptoKit</td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>Dart (Flutter)</td><td><code>cryptography</code></td><td><code>CentralKeyExchange</code></td><td><code>BlerpcCryptoSession</code></td></tr>
         <tr><td>C (Zephyr)</td><td>PSA Crypto (mbedTLS)</td><td><code>blerpc_central_kx_*</code> / <code>blerpc_peripheral_kx_*</code></td><td><code>blerpc_crypto_session</code></td></tr>

@@ -122,7 +122,7 @@
 
     <h2 id="encryption-layer">Encryption Layer</h2>
     <p>Encryption is <strong>optional</strong>. When a session is active (see <a href="encryption.html">Encryption</a>), the serialized command is encrypted with AES-128-GCM <em>before</em> it is handed to the container layer. The encrypted payload is <code>[counter:4][ciphertext:N][tag:16]</code> &mdash; a <strong>20-byte</strong> overhead (4-byte counter + 16-byte GCM tag) &mdash; which is then split into containers exactly like a plaintext command.</p>
-    <p>The counter doubles as the AES-GCM nonce and as a replay guard. See <a href="encryption.html">Encryption</a> for the handshake, key derivation, nonce construction, and replay rules.</p>
+    <p>The 4-byte counter is combined with a direction byte and padding into the 12-byte AES-GCM nonce, and also serves as a replay guard. See <a href="encryption.html">Encryption</a> for the handshake, key derivation, nonce construction, and replay rules.</p>
 
     <h2>Container Layer</h2>
     <p>The container layer splits large payloads into MTU-sized packets and reassembles them on the receiving side. Each container carries a transaction ID and sequence number for tracking and ordering.</p>
@@ -147,7 +147,7 @@
     <table>
       <thead><tr><th>Field</th><th>Bits</th><th>Description</th></tr></thead>
       <tbody>
-        <tr><td><code>transaction_id</code></td><td>8</td><td>Unique ID for this request/response pair. Resets per transaction.</td></tr>
+        <tr><td><code>transaction_id</code></td><td>8</td><td>Unique ID for this request/response pair. Increments with each transaction and wraps at 0xFF.</td></tr>
         <tr><td><code>sequence_number</code></td><td>8</td><td>Increments with each container sent. Resets per transaction.</td></tr>
         <tr><td><code>type</code></td><td>2</td><td><code>0b00</code> = first</td></tr>
         <tr><td><code>control_cmd</code></td><td>4</td><td><code>0x0</code> (unused for data containers)</td></tr>

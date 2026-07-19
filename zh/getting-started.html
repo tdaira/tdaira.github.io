@@ -101,7 +101,7 @@ go build -o generate-handlers .</code></pre>
       <h4>依赖</h4>
       <p>通过 Swift Package Manager 添加到您的 Xcode 项目：</p>
       <pre><code class="language-swift">// Package.swift or Xcode > File > Add Package Dependencies
-https://github.com/tdaira/blerpc-protocol-swift  (from: 0.7.0)
+https://github.com/tdaira/blerpc-protocol-swift  (from: 0.8.0)
 https://github.com/apple/swift-protobuf.git      (from: 1.28.0)</code></pre>
       <h4>生成 Protobuf 类型</h4>
       <pre><code class="language-bash">brew install swift-protobuf
@@ -138,7 +138,7 @@ client.disconnect()</code></pre>
 }
 
 dependencies {
-    implementation("com.blerpc:blerpc-protocol-kt:0.7.0")
+    implementation("com.blerpc:blerpc-protocol-kt:0.8.0")
 }</code></pre>
       <h4>使用方法</h4>
       <pre><code class="language-kotlin">val client = BlerpcClient(context)
@@ -153,9 +153,10 @@ println(response.message)  // "hello"
 client.disconnect()</code></pre>
     </div>
 
-    <h3>Python (macOS / Linux)</h3>
+    <h3>Python (macOS)</h3>
     <div class="card">
       <h4>依赖</h4>
+      <p>需要 Python 3.11 或更高版本。</p>
       <pre><code class="language-bash">pip install bleak protobuf
 pip install git+https://github.com/tdaira/blerpc-protocol.git</code></pre>
       <h4>生成 Protobuf 类型</h4>
@@ -184,7 +185,7 @@ await client.disconnect()</code></pre>
       <h4>依赖</h4>
       <p>添加到您的 <code>pubspec.yaml</code>：</p>
       <pre><code class="language-yaml">dependencies:
-  blerpc_protocol: ^0.7.0
+  blerpc_protocol: ^0.8.0
   flutter_blue_plus: ^1.35.0
   protobuf: ^6.0.0</code></pre>
       <h4>生成 Protobuf 类型</h4>
@@ -274,8 +275,21 @@ ret = blerpc_flash_read(0, 8192, &amp;flash, data_buf, sizeof(data_buf), &amp;da
 blerpc_CounterStreamResponse results[20];
 size_t count;
 ret = blerpc_counter_stream(20, results, 20, &amp;count);</code></pre>
+      <h4>密钥（nRF54L15）</h4>
+      <p>nRF54L15 Central 构建需要通过 git 忽略的 <code>keys.conf</code> 文件固定 peripheral 的 Ed25519 公钥。如果不设置，构建会因 <code>BUILD_ASSERT</code> 错误而失败。</p>
+      <pre><code class="language-bash"># 从 peripheral 私钥派生公钥
+python3 -c "
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives import serialization
+priv = Ed25519PrivateKey.from_private_bytes(bytes.fromhex('&lt;peripheral-private-key-hex&gt;'))
+print(priv.public_key().public_bytes(encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw).hex())
+"
+
+# 从示例创建 keys.conf 并粘贴派生的公钥
+cp central_fw/keys.conf.example central_fw/keys.conf
+# 编辑 central_fw/keys.conf 并设置 CONFIG_BLERPC_PEER_ED25519_PUBLIC_KEY</code></pre>
       <h4>构建</h4>
-      <pre><code class="language-bash">west build -b nrf54l15dk/nrf54l15/cpuapp central_fw</code></pre>
+      <pre><code class="language-bash">west build -b nrf54l15dk/nrf54l15/cpuapp central_fw -- -DEXTRA_CONF_FILE=keys.conf</code></pre>
     </div>
 
     <h3>Zephyr Peripheral (C)</h3>
@@ -299,11 +313,19 @@ int handle_echo(const uint8_t *req_data, size_t req_len,
         return -1;
     return 0;
 }</code></pre>
-      <h4>构建</h4>
-      <pre><code class="language-bash"># nRF54L15
-west build -b nrf54l15dk/nrf54l15/cpuapp peripheral_fw
+      <h4>密钥（nRF54L15）</h4>
+      <p>nRF54L15 Peripheral 构建需要通过 git 忽略的 <code>keys.conf</code> 文件设置 Ed25519 身份密钥。如果不设置，构建会因 <code>BUILD_ASSERT</code> 错误而失败。</p>
+      <pre><code class="language-bash"># 生成随机 Ed25519 私钥（32 字节的 hex）
+python3 -c "import os; print(os.urandom(32).hex())"
 
-# EFR32xG22E
+# 从示例创建 keys.conf 并粘贴生成的密钥
+cp peripheral_fw/keys.conf.example peripheral_fw/keys.conf
+# 编辑 peripheral_fw/keys.conf 并设置 CONFIG_BLERPC_ED25519_PRIVATE_KEY</code></pre>
+      <h4>构建</h4>
+      <pre><code class="language-bash"># nRF54L15（需要 keys.conf）
+west build -b nrf54l15dk/nrf54l15/cpuapp peripheral_fw -- -DEXTRA_CONF_FILE=keys.conf
+
+# EFR32xG22E（加密已禁用，不需要 keys.conf）
 west build -b xg22_ek2710a peripheral_fw -- -DBOARD_ROOT=/path/to/blerpc</code></pre>
     </div>
 
