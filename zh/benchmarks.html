@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="ja" href="https://blerpc.net/ja/benchmarks.html">
   <link rel="alternate" hreflang="zh" href="https://blerpc.net/zh/benchmarks.html">
   <link rel="alternate" hreflang="x-default" href="https://blerpc.net/benchmarks.html">
-  <meta name="description" content="bleRPC性能基准测试结果。nRF54L15上的吞吐量 - Python 30.3 KB/s、iOS 32.1 KB/s、Android 59.0 KB/s、Web 29.7 KB/s（启用AES-128-GCM加密）">
+  <meta name="description" content="bleRPC性能基准测试结果。nRF54L15上的吞吐量 - Python 56.6 KB/s、iOS 55.5 KB/s、Android 83.5 KB/s、Web 57.4 KB/s（启用AES-128-GCM加密）">
   <!-- Icons / favicon -->
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -19,7 +19,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="bleRPC">
   <meta property="og:title" content="性能基准 - bleRPC">
-  <meta property="og:description" content="bleRPC性能基准测试结果。nRF54L15上的吞吐量 - Python 30.3 KB/s、iOS 32.1 KB/s、Android 59.0 KB/s、Web 29.7 KB/s（启用AES-128-GCM加密）">
+  <meta property="og:description" content="bleRPC性能基准测试结果。nRF54L15上的吞吐量 - Python 56.6 KB/s、iOS 55.5 KB/s、Android 83.5 KB/s、Web 57.4 KB/s（启用AES-128-GCM加密）">
   <meta property="og:url" content="https://blerpc.net/zh/benchmarks.html">
   <meta property="og:image" content="https://blerpc.net/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="性能基准 - bleRPC">
-  <meta name="twitter:description" content="bleRPC性能基准测试结果。nRF54L15上的吞吐量 - Python 30.3 KB/s、iOS 32.1 KB/s、Android 59.0 KB/s、Web 29.7 KB/s（启用AES-128-GCM加密）">
+  <meta name="twitter:description" content="bleRPC性能基准测试结果。nRF54L15上的吞吐量 - Python 56.6 KB/s、iOS 55.5 KB/s、Android 83.5 KB/s、Web 57.4 KB/s（启用AES-128-GCM加密）">
   <meta name="twitter:image" content="https://blerpc.net/og-image.png">
   <meta name="twitter:image:alt" content="bleRPC — Type-safe RPC over Bluetooth Low Energy">
 </head>
@@ -40,31 +40,31 @@
 
   <main>
     <h1>性能基准测试结果</h1>
-    <p>所有基准测试均在运行 bleRPC 固件并<strong>启用端到端加密</strong>（AES-128-GCM）的 <strong>nRF54L15 DK</strong> peripheral 上进行。MTU 协商为 247 字节。连接间隔因平台而异。</p>
+    <p>所有基准测试均在运行 bleRPC 固件并<strong>启用端到端加密</strong>（AES-128-GCM）的 <strong>nRF54L15 DK</strong> peripheral 上进行。MTU 协商为 247 字节。所有 Central 协商得到的连接间隔均为 15ms。</p>
 
     <h2>吞吐量对比</h2>
     <div class="grid">
       <div class="card" style="text-align:center">
         <p style="margin-bottom:0.3rem">Python (macOS)</p>
-        <div class="bench-value">30.3</div>
+        <div class="bench-value">56.6</div>
         <div class="bench-unit">KB/s flash read</div>
         <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 15ms</span></p>
       </div>
       <div class="card" style="text-align:center">
         <p style="margin-bottom:0.3rem">iOS (iPhone 16)</p>
-        <div class="bench-value">32.1</div>
+        <div class="bench-value">55.5</div>
         <div class="bench-unit">KB/s flash read</div>
-        <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 30ms</span></p>
+        <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 15ms</span></p>
       </div>
       <div class="card" style="text-align:center">
         <p style="margin-bottom:0.3rem">Android (Pixel 5)</p>
-        <div class="bench-value">59.0</div>
+        <div class="bench-value">83.5</div>
         <div class="bench-unit">KB/s flash read</div>
-        <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 30ms</span></p>
+        <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 15ms</span></p>
       </div>
       <div class="card" style="text-align:center">
         <p style="margin-bottom:0.3rem">Web (Chrome, macOS)</p>
-        <div class="bench-value">29.7</div>
+        <div class="bench-value">57.4</div>
         <div class="bench-unit">KB/s flash read</div>
         <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 15ms</span></p>
       </div>
@@ -77,12 +77,12 @@
     <table>
       <thead><tr><th>基准测试</th><th>结果</th><th>详细信息</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>30.3 KB/s</strong></td><td>10 次 8192 字节，264.2 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>60.1 ms/call</strong></td><td>1 字节 x 20 次</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>60.6 ms/call</strong></td><td>50 次</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200 字节 x 20 次，59.9 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>5.8 ms/item</strong></td><td>20 条，共 117 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>7.4 ms/item</strong></td><td>20 条，共 147 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>56.6 KB/s</strong></td><td>10 次 8192 字节，141.3 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>30.1 ms/call</strong></td><td>1 字节 x 20 次</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>30.0 ms/call</strong></td><td>50 次</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>6.5 KB/s</strong></td><td>200 字节 x 20 次，30.1 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.3 ms/item</strong></td><td>20 条，共 66 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>2.9 ms/item</strong></td><td>20 条，共 59 ms</td></tr>
       </tbody>
     </table>
     <table>
@@ -104,16 +104,16 @@
     </table>
 
     <h3>iOS Central (iPhone 16, CoreBluetooth)</h3>
-    <p>连接间隔：30ms（iOS 协商）&mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_ios/BlerpcCentral/Test/TestRunner.swift">测试代码</a></p>
+    <p>连接间隔：15ms（iOS 协商）&mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_ios/BlerpcCentral/Test/TestRunner.swift">测试代码</a></p>
     <table>
       <thead><tr><th>基准测试</th><th>结果</th><th>详细信息</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>32.1 KB/s</strong></td><td>10 次 8192 字节，249.0 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>62.3 ms/call</strong></td><td>1 字节 x 20 次</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>60.0 ms/call</strong></td><td>50 次</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200 字节 x 20 次，60.0 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>6.1 ms/item</strong></td><td>20 条，共 121 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>4.5 ms/item</strong></td><td>20 条，共 91 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>55.5 KB/s</strong></td><td>10 次 8192 字节，144.1 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>30.0 ms/call</strong></td><td>1 字节 x 20 次</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>30.6 ms/call</strong></td><td>50 次</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>6.4 KB/s</strong></td><td>200 字节 x 20 次，30.6 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.1 ms/item</strong></td><td>20 条，共 62 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>3.8 ms/item</strong></td><td>20 条，共 75 ms</td></tr>
       </tbody>
     </table>
     <table>
@@ -130,16 +130,16 @@
     </table>
 
     <h3>Android Central (Pixel 5)</h3>
-    <p>连接间隔：30ms（Android 协商）&mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_android/app/src/main/java/com/blerpc/android/test/TestRunner.kt">测试代码</a></p>
+    <p>连接间隔：15ms（Android 协商）&mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_android/app/src/main/java/com/blerpc/android/test/TestRunner.kt">测试代码</a></p>
     <table>
       <thead><tr><th>基准测试</th><th>结果</th><th>详细信息</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>59.0 KB/s</strong></td><td>10 次 8192 字节，135.7 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>90.4 ms/call</strong></td><td>1 字节 x 20 次</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>62.2 ms/call</strong></td><td>50 次</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.2 KB/s</strong></td><td>200 字节 x 20 次，60.3 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.7 ms/item</strong></td><td>20 条，共 73 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.1 ms/item</strong></td><td>20 条，共 101 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>83.5 KB/s</strong></td><td>10 次 8192 字节，95.8 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>38.4 ms/call</strong></td><td>1 字节 x 20 次</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>38.2 ms/call</strong></td><td>50 次</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>4.8 KB/s</strong></td><td>200 字节 x 20 次，40.7 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>2.8 ms/item</strong></td><td>20 条，共 55 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.9 ms/item</strong></td><td>20 条，共 118 ms</td></tr>
       </tbody>
     </table>
     <table>
@@ -160,12 +160,12 @@
     <table>
       <thead><tr><th>基准测试</th><th>结果</th><th>详情</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>29.7 KB/s</strong></td><td>10x 8192字节、269.5 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>60.0 ms/call</strong></td><td>1字节 x 20次</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>60.6 ms/call</strong></td><td>50次</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200字节 x 20次、60.0 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>6.1 ms/item</strong></td><td>20项、122 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.9 ms/item</strong></td><td>20项、118 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>57.4 KB/s</strong></td><td>10x 8192字节、139.3 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>30.0 ms/call</strong></td><td>1字节 x 20次</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>30.0 ms/call</strong></td><td>50次</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>6.5 KB/s</strong></td><td>200字节 x 20次、30.0 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.1 ms/item</strong></td><td>20项、61 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>2.8 ms/item</strong></td><td>20项、56 ms</td></tr>
       </tbody>
     </table>
     <p>使用 <a href="https://github.com/tdaira/blerpc/blob/main/central_web/">central_web</a> 演示（Chrome、加密、MTU 247）测量。与 Python（macOS）central 结果接近——传输无关的协议层（<code>@blerpc/protocol-ts</code>）在浏览器中原样运行。</p>
@@ -173,14 +173,15 @@
     <h2>性能说明</h2>
     <div class="card">
       <h3>连接间隔的影响</h3>
-      <p>连接间隔（CI）是影响往返延迟的主要因素。每次请求&ndash;响应循环需要多个连接事件（请求、peripheral 处理、通知、Central 读取）：</p>
+      <p>连接间隔（CI）是影响往返延迟的主要因素。一次请求&ndash;响应循环需要两个连接事件（Central 写入请求、peripheral 发出通知）。固件把首选间隔固定为 15ms（<code>PREF_MIN_INT = PREF_MAX_INT = 12</code>），所有测试过的 Central 都接受：</p>
       <ul>
-        <li><strong>macOS (bleak)</strong>：CI = 15ms &rarr; 约 60ms 往返（4 个连接事件）</li>
-        <li><strong>iOS (iPhone 16)</strong>：CI = 30ms &rarr; 约 60ms 往返（2 个连接事件）</li>
-        <li><strong>Android (Pixel 5)</strong>：CI = 30ms &rarr; 约 60ms 往返，但由于每个连接事件发送更多数据包，吞吐量最高</li>
-        <li><strong>Web (Chrome, macOS)</strong>：CI = 15ms &rarr; 约 60ms 往返（与 Python 相同的传输和协议层）</li>
+        <li><strong>macOS (bleak)</strong>：CI = 15ms &rarr; 30.0ms 往返</li>
+        <li><strong>iOS (iPhone 16)</strong>：CI = 15ms &rarr; 30.6ms 往返</li>
+        <li><strong>Android (Pixel 5)</strong>：CI = 15ms &rarr; 38.2ms 往返，但由于每个连接事件发送更多数据包，吞吐量最高</li>
+        <li><strong>Web (Chrome, macOS)</strong>：CI = 15ms &rarr; 30.0ms 往返（与 Python 相同的传输和协议层）</li>
       </ul>
-      <p>Peripheral 广播的首选 CI 为 15&ndash;30ms（<code>PREF_MIN_INT=12, PREF_MAX_INT=24</code>）。实际 CI 由 Central 的操作系统决定</p>
+      <p>真正让你付出代价的是请求一个<em>区间</em>。此前使用 15&ndash;30ms 区间（<code>PREF_MAX_INT=24</code>）时，每个 Central 都会选择更省电的一端即 30ms，往返时间因此翻倍到约 60ms。那个 30ms 从来不是操作系统的下限，而是 peripheral 自己请求的结果。有两件事并没有成为障碍：Android 无需调用 <code>requestConnectionPriority(CONNECTION_PRIORITY_HIGH)</code>，因为无论应用设置的连接优先级如何，peripheral 自身的参数更新请求都会被接受；iPhone 上也没有出现 Apple <a href="https://developer.apple.com/library/archive/qa/qa1931/_index.html">QA1931</a> 所警告的「把 15ms 请求放大回 30ms」的行为。代价是功耗上升。</p>
+      <p>复现时请注意：peripheral 在连接后 <code>CONFIG_BT_CONN_PARAM_UPDATE_TIMEOUT</code>（5 秒）才发出参数更新请求，在此之前使用的是 Central 的初始值（macOS 与 iOS 为 30ms，Pixel 5 为 45ms）。上述所有基准测试都会在连接后等待 5.5 秒再开始，因此测到的是协商后的间隔而非 Central 的初始值。</p>
     </div>
     <div class="card">
       <h3>加密开销</h3>

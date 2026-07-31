@@ -10,7 +10,7 @@
   <link rel="alternate" hreflang="ja" href="https://blerpc.net/ja/benchmarks.html">
   <link rel="alternate" hreflang="zh" href="https://blerpc.net/zh/benchmarks.html">
   <link rel="alternate" hreflang="x-default" href="https://blerpc.net/benchmarks.html">
-  <meta name="description" content="bleRPCのベンチマーク結果。nRF54L15上でのスループット測定 - Python 30.3 KB/s、iOS 32.1 KB/s、Android 59.0 KB/s、Web 29.7 KB/s（AES-128-GCM暗号化有効）">
+  <meta name="description" content="bleRPCのベンチマーク結果。nRF54L15上でのスループット測定 - Python 56.6 KB/s、iOS 55.5 KB/s、Android 83.5 KB/s、Web 57.4 KB/s（AES-128-GCM暗号化有効）">
   <!-- Icons / favicon -->
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -19,7 +19,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="bleRPC">
   <meta property="og:title" content="ベンチマーク - bleRPC">
-  <meta property="og:description" content="bleRPCのベンチマーク結果。nRF54L15上でのスループット測定 - Python 30.3 KB/s、iOS 32.1 KB/s、Android 59.0 KB/s、Web 29.7 KB/s（AES-128-GCM暗号化有効）">
+  <meta property="og:description" content="bleRPCのベンチマーク結果。nRF54L15上でのスループット測定 - Python 56.6 KB/s、iOS 55.5 KB/s、Android 83.5 KB/s、Web 57.4 KB/s（AES-128-GCM暗号化有効）">
   <meta property="og:url" content="https://blerpc.net/ja/benchmarks.html">
   <meta property="og:image" content="https://blerpc.net/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ベンチマーク - bleRPC">
-  <meta name="twitter:description" content="bleRPCのベンチマーク結果。nRF54L15上でのスループット測定 - Python 30.3 KB/s、iOS 32.1 KB/s、Android 59.0 KB/s、Web 29.7 KB/s（AES-128-GCM暗号化有効）">
+  <meta name="twitter:description" content="bleRPCのベンチマーク結果。nRF54L15上でのスループット測定 - Python 56.6 KB/s、iOS 55.5 KB/s、Android 83.5 KB/s、Web 57.4 KB/s（AES-128-GCM暗号化有効）">
   <meta name="twitter:image" content="https://blerpc.net/og-image.png">
   <meta name="twitter:image:alt" content="bleRPC — Type-safe RPC over Bluetooth Low Energy">
 </head>
@@ -40,31 +40,31 @@
 
   <main>
     <h1>ベンチマーク結果</h1>
-    <p>すべてのベンチマークは、<strong>E2E暗号化（AES-128-GCM）を有効にした</strong>bleRPCファームウェアを実行する<strong>nRF54L15 DK</strong>ペリフェラルに対して実施されました。MTUは247バイトで合意形成されています。コネクションインターバルはプラットフォームにより異なります。</p>
+    <p>すべてのベンチマークは、<strong>E2E暗号化（AES-128-GCM）を有効にした</strong>bleRPCファームウェアを実行する<strong>nRF54L15 DK</strong>ペリフェラルに対して実施されました。MTUは247バイトで合意形成されています。いずれのCentralもコネクションインターバルは15msで合意形成されました。</p>
 
     <h2>スループット比較</h2>
     <div class="grid">
       <div class="card" style="text-align:center">
         <p style="margin-bottom:0.3rem">Python (macOS)</p>
-        <div class="bench-value">30.3</div>
+        <div class="bench-value">56.6</div>
         <div class="bench-unit">KB/s flash read</div>
         <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 15ms</span></p>
       </div>
       <div class="card" style="text-align:center">
         <p style="margin-bottom:0.3rem">iOS (iPhone 16)</p>
-        <div class="bench-value">32.1</div>
+        <div class="bench-value">55.5</div>
         <div class="bench-unit">KB/s flash read</div>
-        <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 30ms</span></p>
+        <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 15ms</span></p>
       </div>
       <div class="card" style="text-align:center">
         <p style="margin-bottom:0.3rem">Android (Pixel 5)</p>
-        <div class="bench-value">59.0</div>
+        <div class="bench-value">83.5</div>
         <div class="bench-unit">KB/s flash read</div>
-        <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 30ms</span></p>
+        <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 15ms</span></p>
       </div>
       <div class="card" style="text-align:center">
         <p style="margin-bottom:0.3rem">Web (Chrome, macOS)</p>
-        <div class="bench-value">29.7</div>
+        <div class="bench-value">57.4</div>
         <div class="bench-unit">KB/s flash read</div>
         <p style="margin-top:0.5rem"><span class="badge badge-blue">CI: 15ms</span></p>
       </div>
@@ -77,12 +77,12 @@
     <table>
       <thead><tr><th>ベンチマーク</th><th>結果</th><th>詳細</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>30.3 KB/s</strong></td><td>10x 8192バイト、264.2 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>60.1 ms/call</strong></td><td>1バイト x 20回</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>60.6 ms/call</strong></td><td>50回</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200バイト x 20回、59.9 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>5.8 ms/item</strong></td><td>20アイテム、117 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>7.4 ms/item</strong></td><td>20アイテム、147 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>56.6 KB/s</strong></td><td>10x 8192バイト、141.3 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>30.1 ms/call</strong></td><td>1バイト x 20回</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>30.0 ms/call</strong></td><td>50回</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>6.5 KB/s</strong></td><td>200バイト x 20回、30.1 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.3 ms/item</strong></td><td>20アイテム、66 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>2.9 ms/item</strong></td><td>20アイテム、59 ms</td></tr>
       </tbody>
     </table>
     <table>
@@ -104,16 +104,16 @@
     </table>
 
     <h3>iOS Central (iPhone 16, CoreBluetooth)</h3>
-    <p>コネクションインターバル: 30ms（iOSによる合意形成） &mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_ios/BlerpcCentral/Test/TestRunner.swift">テストコード</a></p>
+    <p>コネクションインターバル: 15ms（iOSによる合意形成） &mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_ios/BlerpcCentral/Test/TestRunner.swift">テストコード</a></p>
     <table>
       <thead><tr><th>ベンチマーク</th><th>結果</th><th>詳細</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>32.1 KB/s</strong></td><td>10x 8192バイト、249.0 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>62.3 ms/call</strong></td><td>1バイト x 20回</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>60.0 ms/call</strong></td><td>50回</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200バイト x 20回、60.0 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>6.1 ms/item</strong></td><td>20アイテム、121 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>4.5 ms/item</strong></td><td>20アイテム、91 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>55.5 KB/s</strong></td><td>10x 8192バイト、144.1 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>30.0 ms/call</strong></td><td>1バイト x 20回</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>30.6 ms/call</strong></td><td>50回</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>6.4 KB/s</strong></td><td>200バイト x 20回、30.6 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.1 ms/item</strong></td><td>20アイテム、62 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>3.8 ms/item</strong></td><td>20アイテム、75 ms</td></tr>
       </tbody>
     </table>
     <table>
@@ -130,16 +130,16 @@
     </table>
 
     <h3>Android Central (Pixel 5)</h3>
-    <p>コネクションインターバル: 30ms（Androidによる合意形成） &mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_android/app/src/main/java/com/blerpc/android/test/TestRunner.kt">テストコード</a></p>
+    <p>コネクションインターバル: 15ms（Androidによる合意形成） &mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_android/app/src/main/java/com/blerpc/android/test/TestRunner.kt">テストコード</a></p>
     <table>
       <thead><tr><th>ベンチマーク</th><th>結果</th><th>詳細</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>59.0 KB/s</strong></td><td>10x 8192バイト、135.7 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>90.4 ms/call</strong></td><td>1バイト x 20回</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>62.2 ms/call</strong></td><td>50回</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.2 KB/s</strong></td><td>200バイト x 20回、60.3 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.7 ms/item</strong></td><td>20アイテム、73 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.1 ms/item</strong></td><td>20アイテム、101 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>83.5 KB/s</strong></td><td>10x 8192バイト、95.8 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>38.4 ms/call</strong></td><td>1バイト x 20回</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>38.2 ms/call</strong></td><td>50回</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>4.8 KB/s</strong></td><td>200バイト x 20回、40.7 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>2.8 ms/item</strong></td><td>20アイテム、55 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.9 ms/item</strong></td><td>20アイテム、118 ms</td></tr>
       </tbody>
     </table>
     <table>
@@ -160,12 +160,12 @@
     <table>
       <thead><tr><th>ベンチマーク</th><th>結果</th><th>詳細</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>29.7 KB/s</strong></td><td>10x 8192バイト、269.5 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>60.0 ms/call</strong></td><td>1バイト x 20回</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>60.6 ms/call</strong></td><td>50回</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200バイト x 20回、60.0 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>6.1 ms/item</strong></td><td>20アイテム、122 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.9 ms/item</strong></td><td>20アイテム、118 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>57.4 KB/s</strong></td><td>10x 8192バイト、139.3 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>30.0 ms/call</strong></td><td>1バイト x 20回</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>30.0 ms/call</strong></td><td>50回</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>6.5 KB/s</strong></td><td>200バイト x 20回、30.0 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.1 ms/item</strong></td><td>20アイテム、61 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>2.8 ms/item</strong></td><td>20アイテム、56 ms</td></tr>
       </tbody>
     </table>
     <p><a href="https://github.com/tdaira/blerpc/blob/main/central_web/">central_web</a> デモ（Chrome、暗号化、MTU 247）で計測。トランスポート非依存のプロトコル層（<code>@blerpc/protocol-ts</code>）がブラウザでもそのまま動作するため、Python（macOS）セントラルとほぼ同等の結果になります。</p>
@@ -173,14 +173,15 @@
     <h2>パフォーマンスに関する注記</h2>
     <div class="card">
       <h3>コネクションインターバルの影響</h3>
-      <p>コネクションインターバル（CI）は、ラウンドトリップレイテンシの主要な要因です。各リクエスト・レスポンスサイクルには、リクエスト、ペリフェラル処理、通知、Central読み取りの複数のコネクションイベントが必要です：</p>
+      <p>コネクションインターバル（CI）は、ラウンドトリップレイテンシの主要な要因です。1回のリクエスト・レスポンスサイクルには2コネクションイベント（Centralによるリクエスト書き込みと、ペリフェラルからの通知）を要します。ファームウェアは推奨インターバルを15msに固定しており（<code>PREF_MIN_INT = PREF_MAX_INT = 12</code>）、検証したすべてのCentralがこれを受け入れます：</p>
       <ul>
-        <li><strong>macOS (bleak)</strong>: CI = 15ms &rarr; 約60msのラウンドトリップ（4コネクションイベント）</li>
-        <li><strong>iOS (iPhone 16)</strong>: CI = 30ms &rarr; 約60msのラウンドトリップ（2コネクションイベント）</li>
-        <li><strong>Android (Pixel 5)</strong>: CI = 30ms &rarr; 約60msのラウンドトリップ。ただし、コネクションイベントあたりのパケット数が多いため、最高のスループットを実現</li>
-        <li><strong>Web (Chrome, macOS)</strong>: CI = 15ms &rarr; 約60msのラウンドトリップ（Pythonと同一のトランスポート・プロトコル層）</li>
+        <li><strong>macOS (bleak)</strong>: CI = 15ms &rarr; 30.0msのラウンドトリップ</li>
+        <li><strong>iOS (iPhone 16)</strong>: CI = 15ms &rarr; 30.6msのラウンドトリップ</li>
+        <li><strong>Android (Pixel 5)</strong>: CI = 15ms &rarr; 38.2msのラウンドトリップ。ただし、コネクションイベントあたりのパケット数が多いため、最高のスループットを実現</li>
+        <li><strong>Web (Chrome, macOS)</strong>: CI = 15ms &rarr; 30.0msのラウンドトリップ（Pythonと同一のトランスポート・プロトコル層）</li>
       </ul>
-      <p>ペリフェラルは推奨CIを15〜30ms（<code>PREF_MIN_INT=12, PREF_MAX_INT=24</code>）でアドバタイズします。実際のCIはCentral側のOSによって決定されます</p>
+      <p>損をするのは<em>範囲</em>で要求した場合です。以前の15〜30msの範囲（<code>PREF_MAX_INT=24</code>）では、どのCentralも省電力側の端である30msを選び、ラウンドトリップは約60msと倍になっていました。この30msはOS側の下限ではなく、ペリフェラル自身の要求が原因でした。障害にならなかった点が2つあります。Androidで<code>requestConnectionPriority(CONNECTION_PRIORITY_HIGH)</code>を呼ぶ必要はありません（アプリのconnection priority設定に関わらず、ペリフェラル側のパラメータ更新要求が受け入れられます）。またiPhoneでは、Appleの<a href="https://developer.apple.com/library/archive/qa/qa1931/_index.html">QA1931</a>が警告する「15msの要求を30msにスケールし直す」挙動は発生しませんでした。トレードオフは消費電力です。</p>
+      <p>再現する場合の注意: ペリフェラルがパラメータ更新を要求するのは接続から<code>CONFIG_BT_CONN_PARAM_UPDATE_TIMEOUT</code>（5秒）後で、それまでのCIはCentral側の初期値（macOS・iOSは30ms、Pixel 5は45ms）です。上記のベンチマークはいずれも接続後5.5秒待ってから計測しており、Centralの初期値ではなく合意形成後のCIを測っています。</p>
     </div>
     <div class="card">
       <h3>暗号化のオーバーヘッド</h3>
