@@ -22,7 +22,7 @@ bleRPC is an RPC framework that enables type-safe communication over Bluetooth L
 ### Key Features
 
 - **Protocol Buffers**: Define your BLE communication with `.proto` files. Get type-safe, language-agnostic serialization with zero ambiguity.
-- **High Performance**: Saturates the BLE link with MTU-aware fragmentation and zero-copy optimizations -- up to ~59 KB/s measured (Android).
+- **High Performance**: Saturates the BLE link with MTU-aware fragmentation and zero-copy optimizations -- up to ~83 KB/s measured (Android).
 - **End-to-End Encryption**: Optional E2E encryption with X25519 key exchange, Ed25519 signatures, and AES-128-GCM session encryption.
 
 ### How It Works
@@ -973,16 +973,16 @@ asyncio.run(main())
 
 ## Benchmarks
 
-All benchmarks were performed against a **nRF54L15 DK** peripheral running bleRPC firmware with **E2E encryption enabled** (AES-128-GCM). MTU was negotiated to 247 bytes. Connection interval varies by platform.
+All benchmarks were performed against a **nRF54L15 DK** peripheral running bleRPC firmware with **E2E encryption enabled** (AES-128-GCM). MTU was negotiated to 247 bytes. Every central negotiated a 15ms connection interval.
 
 ### Throughput Summary
 
 | Platform            | Flash Read Throughput | Connection Interval |
 |---------------------|-----------------------|---------------------|
-| Python (macOS)      | 30.3 KB/s             | 15ms                |
-| iOS (iPhone 16)     | 32.1 KB/s             | 30ms                |
-| Android (Pixel 5)   | 59.0 KB/s             | 30ms                |
-| Web (Chrome, macOS) | 29.7 KB/s             | 15ms                |
+| Python (macOS)      | 56.6 KB/s             | 15ms                |
+| iOS (iPhone 16)     | 55.5 KB/s             | 15ms                |
+| Android (Pixel 5)   | 83.5 KB/s             | 15ms                |
+| Web (Chrome, macOS) | 57.4 KB/s             | 15ms                |
 
 ### Python Central (macOS, bleak)
 
@@ -990,42 +990,42 @@ Connection interval: 15ms (macOS negotiation)
 
 | Benchmark              | Result         | Details                        |
 |------------------------|----------------|--------------------------------|
-| flash_read_throughput  | 30.3 KB/s      | 10x 8192 bytes, 264.2 ms/call |
-| flash_read_overhead    | 60.1 ms/call   | 1 byte x 20 calls             |
-| echo_roundtrip         | 60.6 ms/call   | 50 calls                       |
-| data_write_throughput  | 3.3 KB/s       | 200 bytes x 20 calls, 59.9 ms/call |
-| counter_stream (P->C)  | 5.8 ms/item    | 20 items in 117 ms            |
-| counter_upload (C->P)  | 7.4 ms/item    | 20 items in 147 ms            |
+| flash_read_throughput  | 56.6 KB/s      | 10x 8192 bytes, 141.3 ms/call |
+| flash_read_overhead    | 30.1 ms/call   | 1 byte x 20 calls             |
+| echo_roundtrip         | 30.0 ms/call   | 50 calls                       |
+| data_write_throughput  | 6.5 KB/s       | 200 bytes x 20 calls, 30.1 ms/call |
+| counter_stream (P->C)  | 3.3 ms/item    | 20 items in 66 ms             |
+| counter_upload (C->P)  | 2.9 ms/item    | 20 items in 59 ms             |
 
 Functional tests: echo_basic, echo_empty, echo_max_length (256-char), flash_read_basic (16 bytes), flash_read_8kb (8192 bytes), data_write_basic (1024 bytes), data_write_8kb (8192 bytes), multi_container_echo (250-char), counter_stream (5 items), counter_stream_large (20 items), counter_upload (5 items), counter_upload_large (20 items) -- all PASS.
 
 ### iOS Central (iPhone 16, CoreBluetooth)
 
-Connection interval: 30ms (iOS negotiation)
+Connection interval: 15ms (iOS negotiation)
 
 | Benchmark              | Result         | Details                        |
 |------------------------|----------------|--------------------------------|
-| flash_read_throughput  | 32.1 KB/s      | 10x 8192 bytes, 249.0 ms/call |
-| flash_read_overhead    | 62.3 ms/call   | 1 byte x 20 calls             |
-| echo_roundtrip         | 60.0 ms/call   | 50 calls                       |
-| data_write_throughput  | 3.3 KB/s       | 200 bytes x 20 calls, 60.0 ms/call |
-| counter_stream (P->C)  | 6.1 ms/item    | 20 items in 121 ms            |
-| counter_upload (C->P)  | 4.5 ms/item    | 20 items in 91 ms             |
+| flash_read_throughput  | 55.5 KB/s      | 10x 8192 bytes, 144.1 ms/call |
+| flash_read_overhead    | 30.0 ms/call   | 1 byte x 20 calls             |
+| echo_roundtrip         | 30.6 ms/call   | 50 calls                       |
+| data_write_throughput  | 6.4 KB/s       | 200 bytes x 20 calls, 30.6 ms/call |
+| counter_stream (P->C)  | 3.1 ms/item    | 20 items in 62 ms             |
+| counter_upload (C->P)  | 3.8 ms/item    | 20 items in 75 ms             |
 
 Functional tests: echo_basic, echo_empty, flash_read_basic (64 bytes), flash_read_8kb (8192 bytes), data_write (64 bytes), counter_stream (5 items), counter_upload (5 items) -- all PASS.
 
 ### Android Central (Pixel 5)
 
-Connection interval: 30ms (Android negotiation)
+Connection interval: 15ms (Android negotiation)
 
 | Benchmark              | Result         | Details                        |
 |------------------------|----------------|--------------------------------|
-| flash_read_throughput  | 59.0 KB/s      | 10x 8192 bytes, 135.7 ms/call |
-| flash_read_overhead    | 90.4 ms/call   | 1 byte x 20 calls             |
-| echo_roundtrip         | 62.2 ms/call   | 50 calls                       |
-| data_write_throughput  | 3.2 KB/s       | 200 bytes x 20 calls, 60.3 ms/call |
-| counter_stream (P->C)  | 3.7 ms/item    | 20 items in 73 ms             |
-| counter_upload (C->P)  | 5.1 ms/item    | 20 items in 101 ms            |
+| flash_read_throughput  | 83.5 KB/s      | 10x 8192 bytes, 95.8 ms/call  |
+| flash_read_overhead    | 38.4 ms/call   | 1 byte x 20 calls             |
+| echo_roundtrip         | 38.2 ms/call   | 50 calls                       |
+| data_write_throughput  | 4.8 KB/s       | 200 bytes x 20 calls, 40.7 ms/call |
+| counter_stream (P->C)  | 2.8 ms/item    | 20 items in 55 ms             |
+| counter_upload (C->P)  | 5.9 ms/item    | 20 items in 118 ms            |
 
 Functional tests: echo_basic, echo_empty, flash_read_basic (64 bytes), flash_read_8kb (8192 bytes), data_write (64 bytes), counter_stream (5 items), counter_upload (5 items) -- all PASS.
 
@@ -1035,12 +1035,12 @@ Connection interval: 15ms (macOS negotiation) -- [test code](https://github.com/
 
 | Benchmark              | Result         | Details                        |
 |------------------------|----------------|--------------------------------|
-| flash_read_throughput  | 29.7 KB/s      | 10x 8192 bytes, 269.5 ms/call |
-| flash_read_overhead    | 60.0 ms/call   | 1 byte x 20 calls             |
-| echo_roundtrip         | 60.6 ms/call   | 50 calls                       |
-| data_write_throughput  | 3.3 KB/s       | 200 bytes x 20 calls, 60.0 ms/call |
-| counter_stream (P->C)  | 6.1 ms/item    | 20 items in 122 ms            |
-| counter_upload (C->P)  | 5.9 ms/item    | 20 items in 118 ms            |
+| flash_read_throughput  | 57.4 KB/s      | 10x 8192 bytes, 139.3 ms/call |
+| flash_read_overhead    | 30.0 ms/call   | 1 byte x 20 calls             |
+| echo_roundtrip         | 30.0 ms/call   | 50 calls                       |
+| data_write_throughput  | 6.5 KB/s       | 200 bytes x 20 calls, 30.0 ms/call |
+| counter_stream (P->C)  | 3.1 ms/item    | 20 items in 61 ms             |
+| counter_upload (C->P)  | 2.8 ms/item    | 20 items in 56 ms             |
 
 Measured with the [central_web](https://github.com/tdaira/blerpc/blob/main/central_web/) demo (Chrome, encrypted, MTU 247). Results match the Python (macOS) central closely -- the same transport-agnostic protocol layer (`@blerpc/protocol-ts`) runs unchanged in the browser.
 
@@ -1048,14 +1048,16 @@ Measured with the [central_web](https://github.com/tdaira/blerpc/blob/main/centr
 
 #### Connection Interval Impact
 
-The connection interval (CI) is the primary factor in round-trip latency. Each request-response cycle requires multiple connection events (request, peripheral processing, notification, and central read):
+The connection interval (CI) is the primary factor in round-trip latency: a request-response cycle costs two connection events (the central writes the request, the peripheral notifies the response). The firmware pins its preferred interval to 15ms (`PREF_MIN_INT = PREF_MAX_INT = 12`) and every central tested accepts it:
 
-- **macOS (bleak)**: CI = 15ms -> ~60ms round-trip (4 connection events)
-- **iOS (iPhone 16)**: CI = 30ms -> ~60ms round-trip (2 connection events)
-- **Android (Pixel 5)**: CI = 30ms -> ~60ms round-trip, but highest throughput due to more packets per connection event
-- **Web (Chrome, macOS)**: CI = 15ms -> ~60ms round-trip (same transport and protocol layer as Python)
+- **macOS (bleak)**: CI = 15ms -> 30.0ms round-trip
+- **iOS (iPhone 16)**: CI = 15ms -> 30.6ms round-trip
+- **Android (Pixel 5)**: CI = 15ms -> 38.2ms round-trip, but highest throughput due to more packets per connection event
+- **Web (Chrome, macOS)**: CI = 15ms -> 30.0ms round-trip (same transport and protocol layer as Python)
 
-The peripheral advertises preferred CI of 15-30ms (`PREF_MIN_INT=12, PREF_MAX_INT=24`). The actual CI is determined by the Central's OS.
+Asking for a *range* is what costs you. With the earlier 15-30ms window (`PREF_MAX_INT=24`) every central picked 30ms -- the power-efficient end -- and the round-trip doubled to ~60ms. That 30ms was never an OS floor; it was the peripheral's own request. Two things that did *not* get in the way: Android needs no `requestConnectionPriority(CONNECTION_PRIORITY_HIGH)`, because the peripheral's parameter update request is honoured regardless of the app's connection priority, and the iPhone did not show the 15ms->30ms scale-up that Apple's [QA1931](https://developer.apple.com/library/archive/qa/qa1931/_index.html) warns some devices apply. The trade-off is power draw.
+
+Note for anyone reproducing these numbers: the peripheral only sends its parameter update request `CONFIG_BT_CONN_PARAM_UPDATE_TIMEOUT` (5s) after connecting, and centrals start elsewhere -- macOS and iOS at 30ms, the Pixel 5 at 45ms. Every benchmark above waits 5.5s after connecting so that it measures the negotiated interval rather than the central's initial one.
 
 #### Encryption Overhead
 
