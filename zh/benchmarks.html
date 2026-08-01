@@ -158,14 +158,14 @@
     <h3>Web Central (Chrome, macOS, Web Bluetooth)</h3>
     <p>连接间隔：15ms（macOS 协商）&mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_web/index.html">测试代码</a></p>
     <table>
-      <thead><tr><th>基准测试</th><th>结果</th><th>详情</th></tr></thead>
+      <thead><tr><th>基准测试</th><th>结果</th><th>详细信息</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>57.4 KB/s</strong></td><td>10x 8192字节、139.3 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>30.0 ms/call</strong></td><td>1字节 x 20次</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>30.0 ms/call</strong></td><td>50次</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>6.5 KB/s</strong></td><td>200字节 x 20次、30.0 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.1 ms/item</strong></td><td>20项、61 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>2.8 ms/item</strong></td><td>20项、56 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>57.4 KB/s</strong></td><td>10 次 8192 字节，139.3 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>30.0 ms/call</strong></td><td>1 字节 x 20 次</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>30.0 ms/call</strong></td><td>50 次</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>6.5 KB/s</strong></td><td>200 字节 x 20 次，30.0 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>3.1 ms/item</strong></td><td>20 条，共 61 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>2.8 ms/item</strong></td><td>20 条，共 56 ms</td></tr>
       </tbody>
     </table>
     <p>使用 <a href="https://github.com/tdaira/blerpc/blob/main/central_web/">central_web</a> 演示（Chrome、加密、MTU 247）测量。与 Python（macOS）central 结果接近——传输无关的协议层（<code>@blerpc/protocol-ts</code>）在浏览器中原样运行。</p>
