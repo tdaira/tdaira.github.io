@@ -158,14 +158,14 @@
     <h3>Web Central (Chrome, macOS, Web Bluetooth)</h3>
     <p>コネクションインターバル: 15ms（macOSによる合意形成） &mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_web/index.html">テストコード</a></p>
     <table>
-      <thead><tr><th>Benchmark</th><th>Result</th><th>Details</th></tr></thead>
+      <thead><tr><th>ベンチマーク</th><th>結果</th><th>詳細</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>29.7 KB/s</strong></td><td>10x 8192 bytes, 269.5 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>60.0 ms/call</strong></td><td>1 byte x 20 calls</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>60.6 ms/call</strong></td><td>50 calls</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200 bytes x 20 calls, 60.0 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>6.1 ms/item</strong></td><td>20 items in 122 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.9 ms/item</strong></td><td>20 items in 118 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>29.7 KB/s</strong></td><td>10x 8192バイト、269.5 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>60.0 ms/call</strong></td><td>1バイト x 20回</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>60.6 ms/call</strong></td><td>50回</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200バイト x 20回、60.0 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>6.1 ms/item</strong></td><td>20アイテム、122 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.9 ms/item</strong></td><td>20アイテム、118 ms</td></tr>
       </tbody>
     </table>
     <p><a href="https://github.com/tdaira/blerpc/blob/main/central_web/">central_web</a> デモ（Chrome、暗号化、MTU 247）で計測。トランスポート非依存のプロトコル層（<code>@blerpc/protocol-ts</code>）がブラウザでもそのまま動作するため、Python（macOS）セントラルとほぼ同等の結果になります。</p>
@@ -175,10 +175,10 @@
       <h3>コネクションインターバルの影響</h3>
       <p>コネクションインターバル（CI）は、ラウンドトリップレイテンシの主要な要因です。各リクエスト・レスポンスサイクルには、最低2つのコネクションイベントが必要です：</p>
       <ul>
-        <li><strong>macOS (bleak)</strong>: CI = 15ms &rarr; 約30msのラウンドトリップ</li>
+        <li><strong>macOS (bleak)</strong>: CI = 15ms &rarr; 実測では約60msのラウンドトリップ（最小の2イベントではなく、1サイクルあたり約4コネクションイベント）</li>
         <li><strong>iOS (iPhone 16)</strong>: CI = 30ms &rarr; 約60msのラウンドトリップ</li>
         <li><strong>Android (Pixel 5)</strong>: CI = 30ms &rarr; 約60msのラウンドトリップ。ただし、コネクションイベントあたりのパケット数が多いため、最高のスループットを実現</li>
-        <li><strong>Web (Chrome, macOS)</strong>: Python と同一ホスト &rarr; macOS セントラルと同等（Web Bluetooth トランスポート、同一プロトコル層）</li>
+        <li><strong>Web (Chrome, macOS)</strong>: CI = 15ms &rarr; 約60msのラウンドトリップ。Python と同一ホストの macOS セントラルと同等（Web Bluetooth トランスポート、同一プロトコル層）</li>
       </ul>
       <p>ペリフェラルは推奨CIを15〜30ms（<code>PREF_MIN_INT=12, PREF_MAX_INT=24</code>）でアドバタイズします。実際のCIはCentral側のOSによって決定されます</p>
     </div>

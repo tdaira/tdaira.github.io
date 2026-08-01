@@ -954,6 +954,7 @@ All benchmarks were performed against a **nRF54L15 DK** peripheral running bleRP
 | Python (macOS)      | 30.3 KB/s             | 15ms                |
 | iOS (iPhone 16)     | 32.1 KB/s             | 30ms                |
 | Android (Pixel 5)   | 59.0 KB/s             | 30ms                |
+| Web (Chrome, macOS) | 29.7 KB/s             | 15ms                |
 
 ### Python Central (macOS, bleak)
 
@@ -1000,15 +1001,31 @@ Connection interval: 30ms (Android negotiation)
 
 Functional tests: echo_basic, echo_empty, flash_read_basic (64 bytes), flash_read_8kb (8192 bytes), data_write (64 bytes), counter_stream (5 items), counter_upload (5 items) -- all PASS.
 
+### Web Central (Chrome, macOS, Web Bluetooth)
+
+Connection interval: 15ms (macOS negotiation)
+
+| Benchmark              | Result         | Details                        |
+|------------------------|----------------|--------------------------------|
+| flash_read_throughput  | 29.7 KB/s      | 10x 8192 bytes, 269.5 ms/call |
+| flash_read_overhead    | 60.0 ms/call   | 1 byte x 20 calls             |
+| echo_roundtrip         | 60.6 ms/call   | 50 calls                       |
+| data_write_throughput  | 3.3 KB/s       | 200 bytes x 20 calls, 60.0 ms/call |
+| counter_stream (P->C)  | 6.1 ms/item    | 20 items in 122 ms            |
+| counter_upload (C->P)  | 5.9 ms/item    | 20 items in 118 ms            |
+
+Measured with the central_web demo (Chrome, encrypted, MTU 247). Results match the Python (macOS) central closely -- the same transport-agnostic protocol layer (`@blerpc/protocol-ts`) runs unchanged in the browser.
+
 ### Performance Notes
 
 #### Connection Interval Impact
 
 The connection interval (CI) is the primary factor in round-trip latency. Each request-response cycle requires at least 2 connection events:
 
-- **macOS (bleak)**: CI = 15ms -> ~30ms round-trip
+- **macOS (bleak)**: CI = 15ms -> ~60ms round-trip in practice (~4 connection events per cycle, not the 2-event minimum)
 - **iOS (iPhone 16)**: CI = 30ms -> ~60ms round-trip
 - **Android (Pixel 5)**: CI = 30ms -> ~60ms round-trip, but highest throughput due to more packets per connection event
+- **Web (Chrome, macOS)**: CI = 15ms -> ~60ms round-trip, matching the Python central on the same host (Web Bluetooth transport, same protocol layer)
 
 The peripheral advertises preferred CI of 15-30ms (`PREF_MIN_INT=12, PREF_MAX_INT=24`). The actual CI is determined by the Central's OS.
 

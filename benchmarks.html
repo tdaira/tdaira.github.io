@@ -175,10 +175,10 @@
       <h3>Connection Interval Impact</h3>
       <p>The connection interval (CI) is the primary factor in round-trip latency. Each request&ndash;response cycle requires at least 2 connection events:</p>
       <ul>
-        <li><strong>macOS (bleak)</strong>: CI = 15ms &rarr; ~30ms round-trip</li>
+        <li><strong>macOS (bleak)</strong>: CI = 15ms &rarr; ~60ms round-trip in practice (~4 connection events per cycle, not the 2-event minimum)</li>
         <li><strong>iOS (iPhone 16)</strong>: CI = 30ms &rarr; ~60ms round-trip</li>
         <li><strong>Android (Pixel 5)</strong>: CI = 30ms &rarr; ~60ms round-trip, but highest throughput due to more packets per connection event</li>
-        <li><strong>Web (Chrome, macOS)</strong>: same host as Python &rarr; matches the macOS central (Web Bluetooth transport, same protocol layer)</li>
+        <li><strong>Web (Chrome, macOS)</strong>: CI = 15ms &rarr; ~60ms round-trip, matching the Python central on the same host (Web Bluetooth transport, same protocol layer)</li>
       </ul>
       <p>The peripheral advertises preferred CI of 15&ndash;30ms (<code>PREF_MIN_INT=12, PREF_MAX_INT=24</code>). The actual CI is determined by the Central&rsquo;s OS.</p>
     </div>

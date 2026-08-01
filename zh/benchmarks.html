@@ -158,14 +158,14 @@
     <h3>Web Central (Chrome, macOS, Web Bluetooth)</h3>
     <p>连接间隔：15ms（macOS 协商）&mdash; <a href="https://github.com/tdaira/blerpc/blob/main/central_web/index.html">测试代码</a></p>
     <table>
-      <thead><tr><th>Benchmark</th><th>Result</th><th>Details</th></tr></thead>
+      <thead><tr><th>基准测试</th><th>结果</th><th>详细信息</th></tr></thead>
       <tbody>
-        <tr><td>flash_read_throughput</td><td><strong>29.7 KB/s</strong></td><td>10x 8192 bytes, 269.5 ms/call</td></tr>
-        <tr><td>flash_read_overhead</td><td><strong>60.0 ms/call</strong></td><td>1 byte x 20 calls</td></tr>
-        <tr><td>echo_roundtrip</td><td><strong>60.6 ms/call</strong></td><td>50 calls</td></tr>
-        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200 bytes x 20 calls, 60.0 ms/call</td></tr>
-        <tr><td>counter_stream (P&rarr;C)</td><td><strong>6.1 ms/item</strong></td><td>20 items in 122 ms</td></tr>
-        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.9 ms/item</strong></td><td>20 items in 118 ms</td></tr>
+        <tr><td>flash_read_throughput</td><td><strong>29.7 KB/s</strong></td><td>10 次 8192 字节，269.5 ms/call</td></tr>
+        <tr><td>flash_read_overhead</td><td><strong>60.0 ms/call</strong></td><td>1 字节 x 20 次</td></tr>
+        <tr><td>echo_roundtrip</td><td><strong>60.6 ms/call</strong></td><td>50 次</td></tr>
+        <tr><td>data_write_throughput</td><td><strong>3.3 KB/s</strong></td><td>200 字节 x 20 次，60.0 ms/call</td></tr>
+        <tr><td>counter_stream (P&rarr;C)</td><td><strong>6.1 ms/item</strong></td><td>20 条，共 122 ms</td></tr>
+        <tr><td>counter_upload (C&rarr;P)</td><td><strong>5.9 ms/item</strong></td><td>20 条，共 118 ms</td></tr>
       </tbody>
     </table>
     <p>使用 <a href="https://github.com/tdaira/blerpc/blob/main/central_web/">central_web</a> 演示（Chrome、加密、MTU 247）测量。与 Python（macOS）central 结果接近——传输无关的协议层（<code>@blerpc/protocol-ts</code>）在浏览器中原样运行。</p>
@@ -175,16 +175,16 @@
       <h3>连接间隔的影响</h3>
       <p>连接间隔（CI）是影响往返延迟的主要因素。每次请求&ndash;响应循环至少需要 2 个连接事件：</p>
       <ul>
-        <li><strong>macOS (bleak)</strong>：CI = 15ms &rarr; 约 30ms 往返</li>
+        <li><strong>macOS (bleak)</strong>：CI = 15ms &rarr; 实测往返约 60ms（每个周期约 4 个连接事件，而非最少的 2 个）</li>
         <li><strong>iOS (iPhone 16)</strong>：CI = 30ms &rarr; 约 60ms 往返</li>
         <li><strong>Android (Pixel 5)</strong>：CI = 30ms &rarr; 约 60ms 往返，但由于每个连接事件发送更多数据包，吞吐量最高</li>
-        <li><strong>Web (Chrome, macOS)</strong>：与 Python 同一主机 &rarr; 与 macOS central 相当（Web Bluetooth 传输，相同协议层）</li>
+        <li><strong>Web (Chrome, macOS)</strong>：CI = 15ms &rarr; 约 60ms 往返，与同一主机上的 Python macOS central 相当（Web Bluetooth 传输，相同协议层）</li>
       </ul>
       <p>Peripheral 广播的首选 CI 为 15&ndash;30ms（<code>PREF_MIN_INT=12, PREF_MAX_INT=24</code>）。实际 CI 由 Central 的操作系统决定</p>
     </div>
     <div class="card">
       <h3>加密开销</h3>
-      <p>端到端加密每次传输增加 <strong>20 字节</strong>（4 字节计数器 + 16 字节 AES-GCM 标签）。对于大载荷（8 KB），此开销可以忽略不计（&lt;0.3%）。AES-128-GCM 加密/解密本身在现代移动设备上是硬件加速的，即使对于 8 KB 载荷也只需 &lt;1ms</p>
+      <p>端到端加密每个事务增加 <strong>20 字节</strong>（4 字节计数器 + 16 字节 AES-GCM 标签）。对于大载荷（8 KB），此开销可以忽略不计（&lt;0.3%）。AES-128-GCM 加密/解密本身在现代移动设备上是硬件加速的，即使对于 8 KB 载荷也只需 &lt;1ms</p>
     </div>
     <div class="card">
       <h3>吞吐量优化</h3>
