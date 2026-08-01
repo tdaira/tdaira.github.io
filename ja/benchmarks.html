@@ -180,7 +180,7 @@
         <li><strong>Android (Pixel 5)</strong>: CI = 15ms &rarr; 38.2msのラウンドトリップ。ただし、コネクションイベントあたりのパケット数が多いため、最高のスループットを実現</li>
         <li><strong>Web (Chrome, macOS)</strong>: CI = 15ms &rarr; 30.0msのラウンドトリップ（Pythonと同一のトランスポート・プロトコル層）</li>
       </ul>
-      <p>損をするのは<em>範囲</em>で要求した場合です。以前の15〜30msの範囲（<code>PREF_MAX_INT=24</code>）では、どのCentralも省電力側の端である30msを選び、ラウンドトリップは約60msと倍になっていました。この30msはOS側の下限ではなく、ペリフェラル自身の要求が原因でした。障害にならなかった点が2つあります。Androidで<code>requestConnectionPriority(CONNECTION_PRIORITY_HIGH)</code>を呼ぶ必要はありません（アプリのconnection priority設定に関わらず、ペリフェラル側のパラメータ更新要求が受け入れられます）。またiPhoneでは、Appleの<a href="https://developer.apple.com/library/archive/qa/qa1931/_index.html">QA1931</a>が警告する「15msの要求を30msにスケールし直す」挙動は発生しませんでした。トレードオフは消費電力です。</p>
+      <p>コストがかかるのは<em>範囲</em>で要求した場合です。以前の15〜30msの範囲（<code>PREF_MAX_INT=24</code>）では、どのCentralも省電力側の端である30msを選び、ラウンドトリップは約60msと倍になっていました。この30msはOS側の下限ではなく、ペリフェラル自身の要求が原因でした。問題にならなかった点が2つあります。Androidで<code>requestConnectionPriority(CONNECTION_PRIORITY_HIGH)</code>を呼ぶ必要はありません（アプリの接続優先度設定に関わらず、ペリフェラル側のパラメータ更新要求が受け入れられます）。またiPhoneでは、Appleの<a href="https://developer.apple.com/library/archive/qa/qa1931/_index.html">QA1931</a>が警告する「15msの要求を30msにスケールし直す」挙動は発生しませんでした。トレードオフは消費電力です。</p>
       <p>再現する場合の注意: ペリフェラルがパラメータ更新を要求するのは接続から<code>CONFIG_BT_CONN_PARAM_UPDATE_TIMEOUT</code>（5秒）後で、それまでのCIはCentral側の初期値（macOS・iOSは30ms、Pixel 5は45ms）です。上記のベンチマークはいずれも接続後5.5秒待ってから計測しており、Centralの初期値ではなく合意形成後のCIを測っています。</p>
     </div>
     <div class="card">
